@@ -95,7 +95,7 @@ function draw(){
 if(D&&D.acc.length&&D.acc.every(a=>a.days.length)){
   $("empty").hidden=true;$("app").hidden=false;
   D.acc.forEach((a,i)=>{const b=document.createElement("button");b.textContent=a.name;b.onclick=()=>{cur=i;draw()};$("tabs").appendChild(b)});
-  $("foot").textContent="Demo, bez skutečných peněz. Stav k "+D.upd+". Pro novější čísla napiš botovi /graf.";
+  $("foot").textContent="Demo, bez skutečných peněz. Stav k "+D.upd+". Obnovuje se asi po 10 minutách.";
   draw();addEventListener("resize",draw);
 }
 </script>
