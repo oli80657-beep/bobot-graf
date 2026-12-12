@@ -74,7 +74,7 @@ function draw(){
   const end=pts[pts.length-1],show=(p,now)=>{
     $("lab").textContent=now?(a.base&&!a.two?"Zůstatek":"Celkem vyděláno"):dl(p.t);
     $("big").textContent=f(p.y,a.two||!a.base)+" USD";
-    $("sub").textContent=(p.v==null?"Začátek":(now?"Dnes ":"Ten den ")+f(p.v)+" USD")+(now?" · "+a.n+" obchodů":"");
+    $("sub").textContent=(p.v==null?"Začátek":(now?"Dnes ":"Ten den ")+f(p.v)+" USD")+(now?" · "+a.n+" "+(a.n===1?"obchod":a.n>1&&a.n<5?"obchody":"obchodů"):"");
     if(a.two){$("l1").textContent="Strategie "+f(L1(p));$("l2").textContent="Kamarád "+f(p.k)}
   };show(end,true);
   const s=$("svg"),W=s.clientWidth||340,H=230,L=44,R=10,T=10,B=24;s.textContent="";s.setAttribute("viewBox",`0 0 ${W} ${H}`);
@@ -101,7 +101,7 @@ function draw(){
 if(D&&D.acc.length&&D.acc.every(a=>a.days.length)){
   $("empty").hidden=true;$("app").hidden=false;
   D.acc.forEach((a,i)=>{const b=document.createElement("button");b.textContent=a.name;b.onclick=()=>{cur=i;draw()};$("tabs").appendChild(b)});
-  $("foot").textContent="Reálný účet = skutečné peníze na Hyperliquidu. Demo Binance = bez peněz (strategie + kamarád). Stav k "+D.upd+". Obnovuje se asi po 10 minutách.";
+  $("foot").textContent="Reálný účet = skutečné peníze na Hyperliquidu, jen uzavřené obchody. "+(D.acc.length>1?"Demo Binance = bez peněz (strategie + kamarád). ":"")+"Stav k "+D.upd+". Obnovuje se asi po 10 minutách.";
   draw();addEventListener("resize",draw);
 }
 </script>
