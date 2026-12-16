@@ -40,6 +40,7 @@ h2{font-size:15px;margin:20px 0 8px}
   <p class="lab" id="lab"></p>
   <p class="big" id="big"></p>
   <p class="sub" id="sub"></p>
+  <p class="sub" id="run" hidden></p>
   <p class="leg" id="leg"><span id="l1"></span><span id="l2"></span></p>
   <svg id="svg" role="img" aria-label="Vývoj po dnech"></svg>
   <h2>Po dnech (USD)</h2>
@@ -61,7 +62,7 @@ function load(){
   const j=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0))));
   const t0=Date.UTC(+j.d.slice(0,4),+j.d.slice(5,7)-1,+j.d.slice(8,10));
   if(!Array.isArray(j.s)||isNaN(t0))return null;
-  return{upd:String(j.u||""),acc:j.s.slice(0,4).map(a=>({name:String(a.n),base:+a.b||0,n:+a.k||0,two:Array.isArray(a.w),c:+a.c||0,days:trim(a.v.map((c,i)=>({t:t0+i*DAY,v:(+c||0)/100,w:a.w?(+a.w[i]||0)/100:0})))}))};
+  return{upd:String(j.u||""),acc:j.s.slice(0,4).map(a=>({name:String(a.n),base:+a.b||0,n:+a.k||0,two:Array.isArray(a.w),o:Array.isArray(a.o)?[+a.o[0]||0,(+a.o[1]||0)/100]:null,c:+a.c||0,days:trim(a.v.map((c,i)=>({t:t0+i*DAY,v:(+c||0)/100,w:a.w?(+a.w[i]||0)/100:0})))}))};
 }
 let D=null,cur=0;
 try{D=load()}catch(e){D=null}
@@ -74,9 +75,11 @@ function draw(){
   const end=pts[pts.length-1],show=(p,now)=>{
     $("lab").textContent=now?(a.base&&!a.two?"Zůstatek":"Celkem vyděláno"):dl(p.t);
     $("big").textContent=f(p.y,a.two||!a.base)+" USD";
-    $("sub").textContent=(p.v==null?"Začátek":(now?"Dnes ":"Ten den ")+f(p.v)+" USD")+(now?" · "+a.n+" "+(a.n===1?"obchod":a.n>1&&a.n<5?"obchody":"obchodů"):"");
+    $("sub").textContent=(p.v==null?"Začátek":(now?"Dnes ":"Ten den ")+f(p.v)+" USD")+(now?" · uzavřeno "+a.n+" "+(a.n===1?"obchod":a.n>1&&a.n<5?"obchody":"obchodů"):"");
     if(a.two){$("l1").textContent="Strategie "+f(L1(p));$("l2").textContent="Kamarád "+f(p.k)}
   };show(end,true);
+  $("run").hidden=!a.o;if(a.o){const n=a.o[0],v=document.createElement("b");v.textContent=(f(a.o[1])+" USD");v.className=Math.abs(a.o[1])<.005?"":a.o[1]>0?"up":"dn";
+    $("run").replaceChildren("Teď běží "+n+" "+(n===1?"obchod":n<5?"obchody":"obchodů")+", průběžně ",v)}
   const s=$("svg"),W=s.clientWidth||340,H=230,L=44,R=10,T=10,B=24;s.textContent="";s.setAttribute("viewBox",`0 0 ${W} ${H}`);
   const b0=a.two?0:a.base,ys=pts.flatMap(p=>lines.map(([g])=>g(p)));let lo=Math.min(b0,...ys),hi=Math.max(b0,...ys);
   const raw=Math.max(hi-lo,1)/4,e10=10**Math.floor(Math.log10(raw)),st=[1,2,5,10].map(k=>k*e10).find(k=>k>=raw);
@@ -101,7 +104,7 @@ function draw(){
 if(D&&D.acc.length&&D.acc.every(a=>a.days.length)){
   $("empty").hidden=true;$("app").hidden=false;
   D.acc.forEach((a,i)=>{const b=document.createElement("button");b.textContent=a.name;b.onclick=()=>{cur=i;draw()};$("tabs").appendChild(b)});
-  $("foot").textContent="Reálný účet = skutečné peníze na Hyperliquidu, jen uzavřené obchody. "+(D.acc.length>1?"Demo Binance = bez peněz (strategie + kamarád). ":"")+"Stav k "+D.upd+". Obnovuje se asi po 10 minutách.";
+  $("foot").textContent="Reálný účet = skutečné peníze na Hyperliquidu. "+(D.acc.length>1?"Binance demo = bez peněz. ":"")+"Graf počítá jen uzavřené obchody. "+"Stav k "+D.upd+". Obnovuje se asi po 10 minutách.";
   draw();addEventListener("resize",draw);
 }
 </script>
