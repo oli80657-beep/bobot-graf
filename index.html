@@ -33,6 +33,25 @@ h2{font-size:15px;margin:20px 0 8px}
 .live{color:var(--good);font-size:12px;white-space:nowrap}.live::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--good);margin:0 5px 0 8px;animation:bl 1.4s ease-in-out infinite}
 .ring{animation:ring 1.4s ease-out infinite;transform-box:fill-box;transform-origin:center}.blink{animation:bl 1.4s ease-in-out infinite}
 @keyframes bl{50%{opacity:.3}}@keyframes ring{from{transform:scale(1);opacity:.55}to{transform:scale(3.2);opacity:0}}
+.pos{display:grid;gap:8px}.pos button{display:grid;grid-template-columns:1fr auto;gap:2px 10px;text-align:left;min-height:56px;border:0;border-radius:12px;background:var(--card);color:var(--tx);font:inherit;padding:10px 12px;width:100%}
+.pos b{font-variant-numeric:tabular-nums}.pos b+b,.pos small+small{text-align:right}.pos small{color:var(--mu);font-size:12px}.pos i{grid-column:1/3;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--bad) 0 var(--e),var(--good) var(--e));position:relative;margin-top:6px}
+.pos i::after{content:"";position:absolute;left:var(--x);top:-4px;width:4px;height:14px;margin-left:-2px;border-radius:2px;background:var(--tx);box-shadow:0 0 0 2px var(--card)}
+.hd{display:flex;align-items:center;gap:10px;margin:14px 0 8px}.hd>button{display:flex;align-items:center;gap:8px;min-height:44px;border:0;border-radius:12px;background:var(--card);color:var(--tx);font:700 19px/1 system-ui,sans-serif;padding:0 14px}
+.hd>button::after{content:"";width:7px;height:7px;border:solid var(--mu);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}
+.px{margin-left:auto;text-align:right;line-height:1.2;font-variant-numeric:tabular-nums}.px b{display:block;font-size:20px}.px span{font-size:13px}
+.seg{display:flex;gap:4px;margin:0 0 6px}.seg button{flex:1;min-height:40px;border:0;border-radius:9px;background:none;color:var(--mu);font:inherit;font-size:14px}.seg button[aria-pressed=true]{background:var(--card);color:var(--tx);font-weight:600}
+.cv{position:relative;margin:0 -16px}canvas{display:block;width:100%;height:min(58vh,440px);touch-action:pan-y}
+.oh{position:absolute;left:12px;top:3px;font-size:11.5px;color:var(--mu);font-variant-numeric:tabular-nums;white-space:pre;pointer-events:none}
+.msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--mu);font-size:14px;pointer-events:none;text-align:center;padding:20px}
+.ask{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.ask button,.act button{min-height:44px;border:1px solid var(--gr);border-radius:22px;background:var(--card);color:var(--tx);font:inherit;font-size:14px;padding:0 14px}
+.ask button:active,.act button:active,.pos button:active{opacity:.7}
+.card{background:var(--card);border-radius:14px;padding:14px;margin:0 0 12px}.card h3{font-size:15px;margin:0 0 8px}.card ul{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:15px}.card li{padding-left:16px;position:relative}.card li::before{content:"";position:absolute;left:0;top:.55em;width:7px;height:7px;border-radius:50%;background:var(--c,var(--mu))}
+.card .nt{color:var(--mu);font-size:13px;margin:10px 0 0}.act{display:flex;gap:8px;margin-top:12px}.act button{border-color:transparent;background:#2a6fc4;color:#fff;font-weight:600}
+form{display:flex;gap:8px}input{flex:1;min-width:0;min-height:46px;border:1px solid var(--gr);border-radius:14px;background:var(--card);color:var(--tx);font:inherit;padding:0 14px}input::placeholder{color:var(--mu)}
+form button{width:46px;border:0;border-radius:14px;background:#2a6fc4;color:#fff;font-size:20px}
+.sheet{position:fixed;inset:0;background:var(--bg);z-index:5;padding:14px 16px;display:flex;flex-direction:column;gap:10px}.sheet>div:last-child{overflow:auto;flex:1}
+.sheet .row{display:grid;grid-template-columns:1fr auto 74px;gap:10px;align-items:center;width:100%;min-height:48px;border:0;border-bottom:1px solid var(--gr);background:none;color:var(--tx);font:inherit;text-align:left;font-variant-numeric:tabular-nums}.sheet .row span{text-align:right}.sheet .top{display:flex;gap:8px}.sheet .top button{border:0;background:none;color:var(--mu);font:inherit;padding:0 6px}
+:focus-visible{outline:2px solid var(--s);outline-offset:1px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -40,16 +59,29 @@ h2{font-size:15px;margin:20px 0 8px}
 <main>
 <div id="app" hidden>
   <div class="tabs" id="tabs"></div>
+  <section id="vAcc">
   <p class="lab" id="lab"></p>
   <p class="big" id="big"></p>
   <p class="sub" id="sub"></p>
   <p class="sub" id="run" hidden></p>
   <p class="leg" id="leg"><span id="l1"></span><span id="l2"></span></p>
   <svg id="svg" role="img" aria-label="Vývoj po dnech"></svg>
+  <div id="posB" hidden><h2>Běžící obchody</h2><div class="pos" id="pos"></div></div>
   <h2>Po dnech (USD)</h2>
   <div class="cal" id="cal"></div>
   <p class="foot" id="foot"></p>
+  </section>
+  <section id="vCh" hidden>
+    <div class="hd"><button id="cB" aria-label="Vybrat coin"></button><div class="px"><b id="cP"></b><span id="cD"></span></div></div>
+    <div class="seg" id="tf"></div>
+    <div class="cv"><canvas id="cv" role="img" aria-label="Svíčkový graf"></canvas><div class="oh" id="oh"></div><div class="msg" id="msg"></div></div>
+    <div class="ask" id="ask"></div>
+    <div class="card" id="ans" aria-live="polite" hidden></div>
+    <form id="fm"><input id="q" autocomplete="off" enterkeyhint="go" placeholder="Třeba: BTC 4h, vzory, hlídej" aria-label="Dotaz na graf"><button aria-label="Odeslat">↑</button></form>
+    <p class="foot">Svíčky jsou z Hyperliquidu, objem Δ (nákupy minus prodeje) z Binance. Vzory kreslí pevná pravidla přímo v telefonu. Je to pohled na graf, ne signál: bot obchoduje jen podle vlastních otestovaných pravidel.</p>
+  </section>
 </div>
+<div class="sheet" id="sheet" hidden><div class="top"><input id="sq" placeholder="Hledat coin" aria-label="Hledat coin" autocomplete="off"><button id="sx">Zavřít</button></div><div id="sl"></div></div>
 <p id="empty">Graf otevři tlačítkem v Telegramu.</p>
 </main>
 <script>
@@ -66,9 +98,9 @@ function load(){
   const j=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0))));
   const t0=Date.UTC(+j.d.slice(0,4),+j.d.slice(5,7)-1,+j.d.slice(8,10));
   if(!Array.isArray(j.s)||isNaN(t0))return null;
-  return{upd:String(j.u||""),acc:j.s.slice(0,4).map(a=>({name:String(a.n),base:+a.b||0,n:+a.k||0,two:Array.isArray(a.w),o:Array.isArray(a.o)?[+a.o[0]||0,(+a.o[1]||0)/100]:null,q:Array.isArray(a.q)?a.q.map(x=>[String(x[0]),+x[1]||0,+x[2]||0]):[],h:String(a.h||""),live:false,c:+a.c||0,days:trim(a.v.map((c,i)=>({t:t0+i*DAY,v:(+c||0)/100,w:a.w?(+a.w[i]||0)/100:0})))}))};
+  return{upd:String(j.u||""),bot:/^\w{3,40}$/.test(j.b||"")?j.b:"",ev:Array.isArray(j.e)?j.e.map(x=>[(+x[0]||0)*1e3,String(x[1])]):[],acc:j.s.slice(0,4).map(a=>({name:String(a.n),base:+a.b||0,n:+a.k||0,two:Array.isArray(a.w),o:Array.isArray(a.o)?[+a.o[0]||0,(+a.o[1]||0)/100]:null,q:Array.isArray(a.q)?a.q.map(x=>[String(x[0]),+x[1]||0,+x[2]||0,+x[3]||0,+x[4]||0,String(x[5]||"")]):[],h:String(a.h||""),live:false,c:+a.c||0,days:trim(a.v.map((c,i)=>({t:t0+i*DAY,v:(+c||0)/100,w:a.w?(+a.w[i]||0)/100:0})))}))};
 }
-let D=null,cur=0,hov=-1;
+let D=null,cur=0,hov=-1,view=0;
 try{D=load()}catch(e){D=null}
 const NS="http://www.w3.org/2000/svg";
 function el(n,at,p,tx){const e=document.createElementNS(NS,n);for(const k in at)e.setAttribute(k,at[k]);if(tx!=null)e.textContent=tx;p.appendChild(e);return e}
@@ -76,8 +108,7 @@ function draw(){
   const a=D.acc[cur];let c=a.base,k=a.c;const pts=[{t:a.days[0].t-DAY,y:c,k},...a.days.map(d=>({t:d.t,y:c+=d.v,k:k+=d.w,v:d.v}))];
   const closed=c;if(a.o)pts.push({t:Date.now(),y:c+a.o[1],k,run:1});
   const L1=a.two?p=>p.y-p.k:p=>p.y,lines=a.two?[[L1,"var(--s)"],[p=>p.k,"var(--s2)"]]:[[L1,"var(--s)"]];$("leg").hidden=!a.two;
-  [...$("tabs").children].forEach((b,i)=>b.setAttribute("aria-pressed",i===cur));
-  const end=pts[pts.length-1],show=(p,now)=>{
+    const end=pts[pts.length-1],show=(p,now)=>{
     $("lab").textContent=now?(a.o?"Celkem i s běžícími obchody":a.base&&!a.two?"Zůstatek":"Celkem vyděláno"):dl(p.t);
     $("big").textContent=f(p.y,a.two||!a.base)+" USD";
     if(p.run)$("sub").textContent="Uzavřeno "+f(closed)+" USD · "+a.n+" "+(a.n===1?"obchod":a.n>1&&a.n<5?"obchody":"obchodů")+" · dnes "+f(a.days[a.days.length-1].v);
@@ -110,13 +141,14 @@ function draw(){
     at(hov=i)};
   s.onpointerdown=s.onpointermove=mv;
   s.onpointerleave=s.onpointercancel=()=>at(hov=-1);
+  posl(a);
   const cal=$("cal");cal.textContent="";
   a.days.slice(-28).reverse().forEach(d=>{const b=document.createElement("div"),sp=document.createElement("span"),v=document.createElement("b");
     b.className="day";sp.textContent=dl(d.t);v.textContent=f(d.v);v.className=Math.abs(d.v)<.005?"":d.v>0?"up":"dn";b.append(sp,v);cal.appendChild(b)});
 }
 let busy=false,mid={};
 async function tick(){   // živě jen otevřená záložka a jen když je stránka vidět
-  const a=D.acc[cur];if(busy||document.hidden||!a.o||!a.q.length)return;busy=true;
+  const a=D.acc[cur];if(view||busy||document.hidden||!a.o||!a.q.length)return;busy=true;
   try{
     const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
     const r=a.h==="bn"?await fetch("https://fapi.binance.com/fapi/v1/ticker/price",{signal:c.signal,cache:"no-store"})
@@ -126,14 +158,202 @@ async function tick(){   // živě jen otevřená záložka a jen když je strá
     let s=0;for(const[n,q,e]of a.q){const p=mid[n.toUpperCase()];if(!p||!e)throw 0;s+=(p-e)*q}
     a.o[1]=s;a.live=true;
   }catch(e){a.live=false}
-  busy=false;if(D.acc[cur]===a)draw();else tick();
+  busy=false;if(view)return;if(D.acc[cur]===a)draw();else tick();
 }
-if(D&&D.acc.length&&D.acc.every(a=>a.days.length)){
-  $("empty").hidden=true;$("app").hidden=false;
-  D.acc.forEach((a,i)=>{const b=document.createElement("button");b.textContent=a.name;b.onclick=()=>{cur=i;hov=-1;draw();tick()};$("tabs").appendChild(b)});
-  $("foot").textContent="Reálný účet = skutečné peníze na Hyperliquidu. "+(D.acc.length>1?"Binance demo = bez peněz. ":"")+"Čára = uzavřené obchody, její blikající konec = běžící obchody podle živé ceny (bez poplatků). "+"Stav k "+D.upd+". Když se mezitím obchod otevře nebo zavře, zavři graf a otevři ho znovu.";
-  draw();addEventListener("resize",draw);tick();setInterval(tick,4000);document.addEventListener("visibilitychange",tick);
+/* ───────── běžící obchody: stop ◂ cena ▸ cíl ───────── */
+function posl(a){
+  const L=a.h==="hl"?a.q.filter(x=>x[3]):[];$("posB").hidden=!L.length;if(!L.length)return;
+  $("pos").replaceChildren(...L.map(([n,q,e,s,t,st])=>{
+    const p=mid[n.toUpperCase()],b=document.createElement("button"),pl=p?(p-e)*q:null,far=t&&Math.abs(t/e-1)<.65;
+    const T=far?t:e+(e-s)*3,at=x=>Math.max(0,Math.min(100,(x-s)/(T-s)*100));
+    b.innerHTML="<b></b><b></b><small></small><small></small><i></i>";const c=b.children;
+    c[0].textContent=n+" "+(q<0?"short":"long");c[1].textContent=pl==null?"":f(pl)+" USD";c[1].className=pl==null||Math.abs(pl)<.005?"":pl>0?"up":"dn";
+    c[2].textContent=st;c[3].textContent="stop "+pf(s)+(far?" · cíl "+pf(t):" · bez cíle");
+    c[4].style.setProperty("--e",at(e)+"%");c[4].style.setProperty("--x",at(p||e)+"%");
+    b.onclick=()=>{G.coin=n;G.tf="4h";go(1)};return b}));
 }
+/* ───────── graf ───────── */
+const TF={"15m":9e5,"1h":36e5,"4h":144e5,"1d":DAY},HL="https://api.hyperliquid.xyz/info";
+const G={coin:"BTC",tf:"1h",k:[],day:[],n:70,off:0,cr:-1,ov:[],t0:0,seq:0,full:0};
+const pf=p=>{const a=Math.abs(p),d=a>=1e4?0:a>=1e3?1:a>=100?2:a>=1?3:a>=.1?4:a>=.01?5:7;return p.toLocaleString("cs-CZ",{minimumFractionDigits:d,maximumFractionDigits:d})};
+const pc=x=>(x>0?"+":x<0?"−":"")+Math.abs(x*100).toFixed(1).replace(".",",")+" %";
+const us=x=>{const a=Math.abs(x),[v,u]=a>=1e6?[a/1e6," mil."]:a>=1e3?[a/1e3," tis."]:[a,""];return(x<0?"−":"+")+(v>=100?v.toFixed(0):v.toFixed(1)).replace(".",",")+u+" $"};
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim(),hm=d=>d.getHours()+":"+String(d.getMinutes()).padStart(2,"0"),dm=d=>d.getDate()+". "+(d.getMonth()+1)+".";
+async function hl(b){const c=new AbortController(),t=setTimeout(()=>c.abort(),1e4);try{const r=await fetch(HL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b),signal:c.signal});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(t)}}
+const cand=async(coin,tf,n)=>(await hl({type:"candleSnapshot",req:{coin,interval:tf,startTime:Date.now()-n*TF[tf],endTime:Date.now()}})).map(x=>({t:x.t,o:+x.o,h:+x.h,l:+x.l,c:+x.c,v:+x.v*+x.c,d:null}));
+async function delta(coin,tf,n){   // nákupy za trh minus prodeje za trh v USD; coiny mimo Binance → nic
+  const s=(/^k[A-Z]/.test(coin)?"1000"+coin.slice(1):coin)+"USDT";
+  try{const r=await fetch(`https://fapi.binance.com/fapi/v1/klines?symbol=${encodeURIComponent(s)}&interval=${tf}&limit=${n}`);if(!r.ok)return null;
+    return new Map((await r.json()).map(x=>[x[0],2*x[10]-x[7]]))}catch(e){return null}}
+async function openC(){
+  const id=++G.seq,{coin,tf}=G;G.k=[];G.ov=[];G.off=0;G.cr=-1;$("ans").hidden=true;$("oh").textContent="";$("msg").textContent="Načítám "+coin+"…";head();paint();
+  try{
+    const[k,day,d]=await Promise.all([cand(coin,tf,400),cand(coin,"1d",400),delta(coin,tf,400)]);if(id!==G.seq)return;
+    if(k.length<30)throw Error("málo dat");
+    if(d)k.forEach(x=>{if(d.has(x.t))x.d=d.get(x.t)});
+    G.k=k;G.day=day;G.full=Date.now();$("msg").textContent="";head();mark(true);
+  }catch(e){if(id===G.seq)$("msg").textContent="Graf "+coin+" se nepodařilo načíst. Zkus to za chvíli znovu."}
+}
+let lb=false;
+async function live(){
+  if(!view||document.hidden||!G.k.length||lb)return;lb=true;const id=G.seq;
+  try{
+    const L=G.k[G.k.length-1];
+    if(Date.now()>=L.t+TF[G.tf]||Date.now()-G.full>6e4){
+      const[k,d]=await Promise.all([cand(G.coin,G.tf,4),delta(G.coin,G.tf,4)]);
+      if(id===G.seq){G.full=Date.now();for(const x of k){if(d&&d.has(x.t))x.d=d.get(x.t);const i=G.k.findIndex(y=>y.t===x.t);if(i>=0){if(x.d==null)x.d=G.k[i].d;G.k[i]=x}else if(x.t>G.k[G.k.length-1].t)G.k.push(x)}}
+    }else{const m=await hl({type:"allMids"});if(id===G.seq){mid=Object.fromEntries(Object.entries(m).map(([k,v])=>[k.toUpperCase(),+v]));const p=+m[G.coin];if(p){L.c=p;L.h=Math.max(L.h,p);L.l=Math.min(L.l,p)}}}
+    if(id===G.seq){head();paint()}
+  }catch(e){}lb=false;
+}
+function head(){
+  $("cB").textContent=G.coin;[...$("tf").children].forEach(b=>b.setAttribute("aria-pressed",b.textContent===G.tf));
+  const k=G.k,L=k[k.length-1],D1=G.tf==="1d";if(!L){$("cP").textContent="";$("cD").textContent="";return}
+  const b=D1?k[k.length-2]:k.find(x=>x.t>=L.t+TF[G.tf]-DAY),g=b?L.c/(D1?b.c:b.o)-1:0;$("cP").textContent=pf(L.c);$("cD").textContent=pc(g)+(D1?" dnes":" za 24 h");$("cD").className=g>=0?"up":"dn";
+}
+const ema=(a,n)=>{let e=a[0];return a.map(x=>e+=(x-e)*2/(n+1))};
+function analyze(){
+  const k=G.k,N=k.length,A=[];let a=k[0].h-k[0].l;for(let i=0;i<N;i++){const c=i?k[i-1].c:k[i].o;a+=(Math.max(k[i].h,c)-Math.min(k[i].l,c)-a)/14;A.push(a)}
+  // střídavé vrcholy a dna: otočka = pohyb zpět aspoň o 2,5 ATR
+  const z=[];let up=k[1].c>=k[0].c,e=0;
+  for(let i=1;i<N;i++){if(up?k[i].h>=k[e].h:k[i].l<=k[e].l){e=i;continue}if(up?k[e].h-k[i].l>2.5*A[i]:k[i].h-k[e].l>2.5*A[i]){z.push({i:e,p:up?k[e].h:k[e].l,hi:up});up=!up;e=i}}
+  const S=z.filter(x=>x.i>=N-170),hi=S.filter(x=>x.hi),lo=S.filter(x=>!x.hi),at=A[N-1],px=k[N-1].c,ov=[],tx=[],GR="var(--good)",RD="var(--bad)",BL="var(--s)";
+  const ln=(p,q,i)=>p.p+(q.p-p.p)*(i-p.i)/(q.i-p.i);
+  for(const[Q,top]of[[hi,1],[lo,0]]){   // klesající vrcholy = odpor, rostoucí dna = opora
+    const q=Q[Q.length-1],p=Q[Q.length-2];if(!p||(top?q.p>=p.p:q.p<=p.p)||Math.abs(q.p-p.p)<.6*at)continue;
+    let j=q.i;while(j<N-1&&(top?k[j+1].c<=ln(p,q,j+1):k[j+1].c>=ln(p,q,j+1)))j++;
+    const br=j<N-1;ov.push({k:"s",a:[k[p.i].t,p.p],b:[k[j].t,ln(p,q,j)],c:top?RD:GR,l:top?"Odpor":"Opora",u:top});
+    tx.push([(top?!br:br)?RD:GR,top?(br?"Klesající odpor už cena prorazila nahoru.":"Vrcholy klesají, shora tlačí odpor kolem "+pf(ln(p,q,N-1))+"."):(br?"Rostoucí oporu už cena prorazila dolů.":"Dna rostou, zespodu drží opora kolem "+pf(ln(p,q,N-1))+".")]);
+  }
+  let db=null;for(const[Q,top]of[[hi,1],[lo,0]])for(let m=Q.length-1;m>0;m--){const q=Q[m],p=Q[m-1];if(Math.abs(q.p-p.p)>.6*A[q.i]||N-q.i>90)continue;
+    const x=top?Math.max(p.p,q.p):Math.min(p.p,q.p);if(k.slice(q.i+1).some(y=>top?y.c>x+.5*at:y.c<x-.5*at))continue;if(!db||q.i>db.q.i)db={p,q,top};break}
+  if(db){ov.push({k:"s",a:[k[db.p.i].t,db.p.p],b:[k[db.q.i].t,db.q.p],c:db.top?RD:GR,l:db.top?"Dvojitý vrchol":"Dvojité dno",w:3,u:db.top});tx.push([db.top?RD:GR,db.top?"Dvojitý vrchol u "+pf(db.q.p)+": cena se tam dvakrát otočila dolů.":"Dvojité dno u "+pf(db.q.p)+": cena se tam dvakrát odrazila nahoru."])}
+  let bs=null;for(const x of S){let j=x.i+1;while(j<N&&(x.hi?k[j].c<=x.p:k[j].c>=x.p))j++;if(j<N&&N-j<60&&(!bs||j>bs.j))bs={x,j}}
+  if(bs){const u=bs.x.hi;ov.push({k:"s",a:[k[bs.x.i].t,bs.x.p],b:[k[bs.j].t,bs.x.p],c:u?GR:RD,l:u?"BOS ↑":"BOS ↓",dash:1,u});tx.push([u?GR:RD,"Poslední průraz struktury je "+(u?"nahoru přes ":"dolů pod ")+pf(bs.x.p)+" ("+(u?"bullish":"bearish")+")."])}
+  const D1=G.day,y=D1[D1.length-2],td=D1[D1.length-1],lv=[];
+  if(G.tf!=="1d"&&y&&td){
+    for(const[p,u]of[[y.h,1],[y.l,0]]){
+      const i=k.findIndex(x=>x.t>=td.t&&(u?x.h>p:x.l<p)),cl=i>=0&&k.slice(i).some(x=>u?x.c>p:x.c<p);
+      ov.push({k:"h",p,f:td.t,c:BL,l:(u?"Včerejší max ":"Včerejší min ")+pf(p)});
+      if(i>=0){const d=k[i].d;if(d!=null)ov.push({k:"t",a:[k[i].t,p],c:d<0?RD:GR,l:"Objem Δ "+us(d),u});
+        tx.push([d==null?BL:d<0?RD:GR,(u?"Dnes už byla nad včerejším maximem ":"Dnes už byla pod včerejším minimem ")+pf(p)+(cl?"":", ale jen knotem")+(d==null?".":d<0?", převažovaly prodeje ("+us(d)+").":", převažovaly nákupy ("+us(d)+").")])}
+    }
+    lv.push(y.h,y.l);
+  }
+  S.forEach(x=>lv.push(x.p));const c=D1.map(x=>x.c),E=ema(c,50),e5=ema(k.map(x=>x.c),50);
+  return{ov,tx,at,px,ab:lv.filter(p=>p>px+.8*at).sort((a,b)=>a-b)[0],be:lv.filter(p=>p<px-.8*at).sort((a,b)=>b-a)[0],td:c.length>60?px>E[E.length-1]:null,tt:px>e5[N-1]};
+}
+const mine=()=>{for(const a of D.acc)if(a.h==="hl")for(const q of a.q)if(q[0]===G.coin)return q;return null},near65=q=>q[4]&&Math.abs(q[4]/q[2]-1)<.65;
+function base(){   // běžící obchod a důležitá data jsou v grafu vždy
+  const o=[],q=mine();if(q&&q[3]){o.push({k:"h",p:q[2],c:"var(--mu)",l:"Vstup "+(q[1]<0?"short ":"long ")+pf(q[2]),dash:1,edge:1});o.push({k:"h",p:q[3],c:"var(--bad)",l:"Stop "+pf(q[3]),dash:1,edge:1});if(near65(q))o.push({k:"h",p:q[4],c:"var(--good)",l:"Cíl "+pf(q[4]),dash:1,edge:1})}
+  for(const[t,l]of D.ev)o.push({k:"v",t,l});return o;
+}
+const calm=matchMedia("(prefers-reduced-motion:reduce)").matches,ST=520;let raf=0;
+const anim=ov=>{G.ov=ov;G.off=0;G.cr=-1;G.t0=calm?-1e9:performance.now();cancelAnimationFrame(raf);const s=()=>{paint();if(view&&performance.now()-G.t0<ov.length*ST+400)raf=requestAnimationFrame(s)};s()};
+function mark(first){const A=analyze();anim(A.ov);say("Co je v grafu "+G.coin+" "+G.tf,A.tx.length?A.tx:[["","Žádný výrazný vzor tu teď není."]],first?"":"Vzory samy o sobě v testech nevydělávaly, ber je jako orientaci.")}
+const ix=t=>{const k=G.k,n=k.length,T=TF[G.tf];if(t>=k[n-1].t)return n-1+(t-k[n-1].t)/T;if(t<=k[0].t)return(t-k[0].t)/T;let a=0,b=n-1;while(b-a>1){const m=(a+b)>>1;k[m].t<=t?a=m:b=m}return a+(t-k[a].t)/(k[b].t-k[a].t)};
+const V={};
+function paint(){
+  const cv=$("cv"),W=cv.clientWidth,H=cv.clientHeight,R=Math.min(3,devicePixelRatio||1);if(!W)return;
+  if(cv.width!==Math.round(W*R)||cv.height!==Math.round(H*R)){cv.width=Math.round(W*R);cv.height=Math.round(H*R)}
+  const g=cv.getContext("2d");g.setTransform(R,0,0,R,0,0);g.clearRect(0,0,W,H);const k=G.k,N=k.length;if(!N)return;
+  const C={bg:css("--bg"),gr:css("--gr"),mu:css("--mu"),up:css("--good"),dn:css("--bad"),s:css("--s")},co=c=>c.startsWith("var")?css(c.slice(4,-1)):c;
+  const AX=62,SUB=58,TM=20,TOP=26,PB=H-TM-SUB,PW=W-AX,PAD=Math.round(G.n*.16),bw=PW/(G.n+PAD),X=i=>PW-(N-1-i+PAD-G.off+.5)*bw;
+  const i0=Math.max(0,Math.floor(N-1-G.n-G.off)),i1=Math.max(0,Math.min(N-1,Math.ceil(N-1-G.off+PAD)));Object.assign(V,{bw,X,PW,i0,i1});
+  let lo=1/0,hi=-1/0;for(let i=i0;i<=i1;i++){lo=Math.min(lo,k[i].l);hi=Math.max(hi,k[i].h)}
+  const O=base().concat(G.ov),r0=hi-lo||hi*.01,lo0=lo,hi0=hi;for(const o of O)if(o.k==="h"&&o.p>lo0-r0*.45&&o.p<hi0+r0*.45){lo=Math.min(lo,o.p);hi=Math.max(hi,o.p)}
+  const m=(hi-lo)*.07||1;lo-=m;hi+=m;const Y=p=>TOP+(hi-p)/(hi-lo)*(PB-TOP),F="system-ui,-apple-system,sans-serif";
+  g.font="11px "+F;g.textBaseline="middle";g.lineWidth=1;
+  const raw=(hi-lo)/5,e10=10**Math.floor(Math.log10(raw)),st=[1,2,5,10].map(x=>x*e10).find(x=>x>=raw);
+  for(let p=Math.ceil(lo/st)*st;p<hi;p+=st){g.strokeStyle=C.gr;g.globalAlpha=.55;g.beginPath();g.moveTo(0,Y(p));g.lineTo(PW,Y(p));g.stroke();g.globalAlpha=1;g.fillStyle=C.mu;g.textAlign="left";g.fillText(pf(p),PW+6,Y(p))}
+  g.textAlign="center";g.fillStyle=C.mu;const ev=Math.max(1,Math.ceil(74/bw));
+  for(let i=i1-(ev>>1);i>=i0;i-=ev){const d=new Date(k[i].t),x=X(i);if(x>20&&x<PW-18)g.fillText(G.tf==="1d"||G.tf==="4h"?dm(d):ev*TF[G.tf]>432e5||d.getHours()<ev*TF[G.tf]/36e5&&G.tf==="1h"?dm(d):hm(d),x,H-TM/2)}
+  g.save();g.beginPath();g.rect(0,0,PW,H);g.clip();
+  const B=Math.max(1,bw*.68),vis=k.slice(i0,i1+1),hd=vis.some(x=>x.d!=null);
+  for(let i=i0;i<=i1;i++){const x=k[i],u=x.c>=x.o,cx=X(i),a=Y(Math.max(x.o,x.c));g.fillStyle=u?C.up:C.dn;g.fillRect(cx-.5,Y(x.h),1,Math.max(1,Y(x.l)-Y(x.h)));g.fillRect(cx-B/2,a,B,Math.max(1,Y(Math.min(x.o,x.c))-a))}
+  const val=x=>hd?x.d||0:x.v,mx=Math.max(1,...vis.map(x=>Math.abs(val(x)))),zy=hd?PB+SUB/2+4:H-TM-2,sc=hd?(SUB/2-8)/mx:(SUB-16)/mx;
+  g.strokeStyle=C.gr;g.beginPath();g.moveTo(0,PB+.5);g.lineTo(PW,PB+.5);g.stroke();g.globalAlpha=.8;
+  for(let i=i0;i<=i1;i++){const v=val(k[i]),h=v*sc;g.fillStyle=(hd?v>=0:k[i].c>=k[i].o)?C.up:C.dn;g.fillRect(X(i)-B/2,h>0?zy-h:zy,B,Math.max(1,Math.abs(h)))}g.globalAlpha=1;
+  g.fillStyle=C.mu;g.textAlign="left";g.fillText(hd?"Objem Δ":"Objem",8,PB+10);
+  // čáry: nejdřív základ (obchod, data), pak postupně kreslené vzory; popisky až nakonec, ať je čáry nepřekryjí
+  const now=performance.now(),nb=O.length-G.ov.length,used=[],lbs=[];let pen=null;
+  const lab=(t,x,y,c,al="left",box)=>lbs.push([t,x,y,c,al,box]);
+  O.forEach((o,j)=>{const q=j<nb?1:Math.max(0,Math.min(1,(now-G.t0-(j-nb)*ST)/430));if(!q)return;const c=o.c?co(o.c):"#d9a441";g.strokeStyle=c;g.lineWidth=o.w||1.6;g.setLineDash(o.dash?[5,4]:[]);let px=0,py=0;
+    if(o.k==="s"){const x1=X(ix(o.a[0])),y1=Y(o.a[1]),x2=X(ix(o.b[0])),y2=Y(o.b[1]);px=x1+(x2-x1)*q;py=y1+(y2-y1)*q;g.beginPath();g.moveTo(x1,y1);g.lineTo(px,py);g.stroke();if(q===1&&x2>0&&x1<PW)lab(o.l,(Math.max(0,x1)+Math.min(PW,x2))/2,(y1+y2)/2+(o.u?-13:13),c,"center")}
+    else if(o.k==="h"){const y=Y(o.p);if(y<TOP-8||y>PB){if(o.edge)lab((y<TOP?"↑ ":"↓ ")+o.l,6,y<TOP?TOP+2:PB-10,c);return}const x1=o.f?Math.max(0,X(ix(o.f))):0;if(x1>=PW)return;px=x1+(PW-x1)*q;py=y;g.beginPath();g.moveTo(x1,y);g.lineTo(px,y);g.stroke();if(q===1)lab(o.l,o.edge?6:PW-6,y-10,c,o.edge?"left":"right")}
+    else if(o.k==="v"){const x=X(ix(o.t));if(x<0||x>PW)return;g.setLineDash([3,4]);g.beginPath();g.moveTo(x,TOP);g.lineTo(x,PB);g.stroke();lab(hm(new Date(o.t))+" "+o.l,x,TOP+4,c,"center")}
+    else{px=X(ix(o.a[0]));py=Y(o.a[1]);if(q===1&&px>0&&px<PW)lab(o.l,px+10,py+16,c,"left",1)}
+    g.setLineDash([]);if(j>=nb&&(q<1||j===O.length-1&&now-G.t0<G.ov.length*ST+250))pen=[px,py]});
+  for(let[t,x,y,c,al,box]of lbs){g.font="600 11.5px "+F;const w=g.measureText(t).width;let l=al==="right"?x-w:al==="center"?x-w/2:x;l=Math.max(6,Math.min(PW-w-8,l));y=Math.max(TOP-10,Math.min(PB-10,y));
+    for(const dy of[0,16,-16,32,-32,48,-48,64,-64]){const t2=y+dy;if(t2>=TOP-12&&t2<=PB-8&&!used.some(u=>l<u[0]+u[2]+6&&l+w+6>u[0]&&Math.abs(t2-u[1])<16)){y=t2;break}}used.push([l,y,w]);
+    g.globalAlpha=.86;g.fillStyle=C.bg;g.fillRect(l-4,y-8,w+8,16);g.globalAlpha=1;if(box){g.strokeStyle=c;g.lineWidth=1;g.strokeRect(l-4.5,y-8.5,w+9,17)}g.fillStyle=c;g.textAlign="left";g.fillText(t,l,y)}
+  if(pen){const x=Math.max(0,Math.min(PW-62,pen[0])),y=Math.max(0,Math.min(PB-32,pen[1]));g.fillStyle=C.s;g.beginPath();g.moveTo(x,y);g.lineTo(x+4,y+13);g.lineTo(x+12,y+7);g.fill();g.beginPath();g.roundRect(x+10,y+11,48,18,9);g.fill();g.fillStyle="#fff";g.font="600 11px "+F;g.textAlign="center";g.fillText("Bobot",x+34,y+20.5)}
+  if(G.cr>=0&&k[G.cr]){const x=X(G.cr);g.strokeStyle=C.mu;g.lineWidth=1;g.setLineDash([3,3]);g.beginPath();g.moveTo(x,TOP);g.lineTo(x,H-TM);g.stroke();g.setLineDash([])}
+  g.restore();
+  const L=k[N-1],ly=Math.max(TOP,Math.min(PB-9,Y(L.c)));g.fillStyle=g.strokeStyle=L.c>=L.o?C.up:C.dn;g.globalAlpha=.6;g.lineWidth=1;g.setLineDash([2,3]);g.beginPath();g.moveTo(0,ly);g.lineTo(PW,ly);g.stroke();g.setLineDash([]);g.globalAlpha=1;g.beginPath();g.roundRect(PW+1,ly-9,AX-3,18,4);g.fill();
+  g.fillStyle=document.documentElement.classList.contains("light")?"#fff":"#111";g.font="600 11px "+F;g.textAlign="left";g.fillText(pf(L.c),PW+6,ly+.5);
+  const x=k[G.cr>=0?G.cr:N-1],dd=new Date(x.t);$("oh").textContent=(G.cr>=0?dm(dd)+" "+(G.tf==="1d"?"":hm(dd)+"  "):"")+"O "+pf(x.o)+"  H "+pf(x.h)+"  L "+pf(x.l)+"  C "+pf(x.c);
+}
+{ // tažení = posun, dva prsty / kolečko = přiblížení, klepnutí = hodnoty svíčky; G.off = o kolik svíček je graf posunutý do minulosti
+  const cv=$("cv"),P=new Map();let mvd=0,g0=0,n0=0;const cl=()=>{G.n=Math.max(20,Math.min(300,G.n));G.off=Math.max(-G.n*.3,Math.min(G.k.length-G.n*.6,G.off))};
+  const gap=()=>{const[a,b]=[...P.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])||1};
+  cv.onpointerdown=e=>{P.set(e.pointerId,[e.clientX,e.clientY]);try{cv.setPointerCapture(e.pointerId)}catch(_){}mvd=P.size>1?99:0;if(P.size===2){g0=gap();n0=G.n}};
+  cv.onpointermove=e=>{const p=P.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0];P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===2){G.n=n0*g0/gap();cl();paint();return}mvd+=Math.abs(dx);if(mvd>6&&V.bw){G.off+=dx/V.bw;cl();paint()}};
+  cv.onpointerup=e=>{P.delete(e.pointerId);if(mvd<=6&&V.bw&&G.k.length){const x=e.clientX-cv.getBoundingClientRect().left;let b=-1,d=1e9;for(let i=V.i0;i<=V.i1;i++){const q=Math.abs(V.X(i)-x);if(q<d){d=q;b=i}}G.cr=G.cr===b||x>V.PW?-1:b;paint()}};
+  cv.onpointercancel=e=>P.delete(e.pointerId);cv.addEventListener("wheel",e=>{e.preventDefault();G.n*=e.deltaY>0?1.12:.89;cl();paint()},{passive:false});
+}
+/* ───────── odpovědi ───────── */
+function say(h,li,nt,btn){
+  const c=$("ans"),H=document.createElement("h3"),u=document.createElement("ul");H.textContent=h;
+  for(const[col,t]of li){const x=document.createElement("li");x.textContent=t;if(col)x.style.setProperty("--c",col);u.append(x)}c.replaceChildren(H,u);
+  if(nt){const p=document.createElement("p");p.className="nt";p.textContent=nt;c.append(p)}
+  if(btn){const d=document.createElement("div"),b=document.createElement("button");d.className="act";b.textContent=btn[0];b.onclick=btn[1];d.append(b);c.append(d)}c.hidden=false;
+}
+const near=()=>D.ev.filter(x=>x[0]>Date.now()).slice(0,3).map(([t,l])=>{const d=new Date(t);return["#d9a441",d.toLocaleDateString("cs-CZ",{weekday:"long"})+" "+hm(d)+" · "+l+" (USA): cena se může prudce pohnout."]});
+const ps=x=>pc(Math.abs(x)).slice(1);
+function watch(){
+  const A=analyze(),x=[],q=mine(),w=b=>b?"nahoru (bullish)":"dolů (bearish)";
+  x.push([A.tt?"var(--good)":"var(--bad)","Trend na "+G.tf+" je "+w(A.tt)+(A.td==null||G.tf==="1d"?"":", na denním grafu "+w(A.td))+"."]);
+  if(A.ab)x.push(["var(--s)","Nahoře "+pf(A.ab)+" ("+pc(A.ab/A.px-1)+"): zavření nad ní = průraz nahoru."]);
+  if(A.be)x.push(["var(--s)","Dole "+pf(A.be)+" ("+pc(A.be/A.px-1)+"): zavření pod ní = průraz dolů."]);
+  if(q&&q[3])x.push(["var(--mu)","Běží ti "+(q[1]<0?"short":"long")+" od "+pf(q[2])+": ke stopu "+ps(q[3]/A.px-1)+(near65(q)?", k cíli "+ps(q[4]/A.px-1):"")+"."]);
+  x.push(...near());anim([A.ab&&{k:"h",p:A.ab,c:"var(--s)",l:"Průraz nahoru "+pf(A.ab)},A.be&&{k:"h",p:A.be,c:"var(--s)",l:"Průraz dolů "+pf(A.be)}].filter(Boolean));
+  say("Co sledovat na "+G.coin,x,"Jen ceny, které stojí za pozornost, ne pokyn k obchodu.",gb(A,"🔔 Hlídat "+(A.ab&&A.be?"obě ceny":"cenu")));
+}
+const gb=(A,t)=>D.bot&&(A.ab||A.be)?[t,()=>{   // odkaz do chatu s botem: /start al_COIN_cena_cena (tečka v odkazu nesmí být → p)
+  const n=p=>p.toFixed(p>=1e3?1:p>=1?4:8).replace(/\.?0+$/,"").replace(".","p"),u="https://t.me/"+D.bot+"?start=al_"+G.coin+"_"+[A.ab,A.be].filter(Boolean).map(n).join("_");
+  if(tg&&tg.openTelegramLink&&tg.initData)tg.openTelegramLink(u);else window.open(u,"_blank")}]:null;
+function askGuard(){const A=analyze();say("Hlídání ceny "+G.coin,[A.ab&&["var(--s)","Nad "+pf(A.ab)+" ("+pc(A.ab/A.px-1)+")"],A.be&&["var(--s)","Pod "+pf(A.be)+" ("+pc(A.be/A.px-1)+")"]].filter(Boolean),"Bot ti napíše, jakmile se jich cena dotkne. Po klepnutí to v chatu potvrď tlačítkem Start.",gb(A,"🔔 Zapnout hlídání"))}
+function often(){
+  const d=G.day.slice(0,-1);let n=0,h=0,l=0,b=0,z=0;for(let i=1;i<d.length;i++){n++;const a=d[i].h>d[i-1].h,c=d[i].l<d[i-1].l;h+=a;l+=c;b+=a&&c;z+=!a&&!c}
+  if(n<30)return say("Včerejší maximum a minimum",[["","Na tenhle coin je zatím málo historie."]]);const p=x=>Math.round(x/n*100)+" %",t=G.day[G.day.length-1],y=G.day[G.day.length-2];
+  say("Jak často "+G.coin+" překoná včerejšek",[["var(--good)","Včerejší maximum překonal v "+p(h)+" dní."],["var(--bad)","Pod včerejší minimum spadl v "+p(l)+" dní."],["var(--mu)","Obojí v jednom dni "+p(b)+", ani jedno "+p(z)+"."],["var(--s)","Dnes: maximum "+(t.h>y.h?"už překonal":"zatím ne")+", minimum "+(t.l<y.l?"už prorazil":"zatím ne")+"."]],"Spočítáno z posledních "+n+" dní. Den začíná v 1:00, v létě ve 2:00.");
+}
+const ASK=[["✏️ Nakresli vzory",()=>mark()],["👀 Co sledovat",watch],["📊 Včerejší max a min",often],["🔔 Hlídej cenu",askGuard]];
+const nope=()=>say("Tomu nerozumím",[["","Napiš coin a graf, třeba BTC 4h."],["","Nebo jedno slovo: vzory, sledovat, včera, hlídej."]],"Není to umělá inteligence, jen pevné příkazy.");
+const sw=(c,t)=>{G.coin=c;if(t)G.tf=t.toLowerCase();openC()};
+$("fm").onsubmit=async e=>{e.preventDefault();const t=$("q").value.trim();if(!t)return;$("q").value="";$("q").blur();const l=t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+  if(G.k.length)for(const[r,fn]of[[/vcer|casto/,often],[/hlid|alarm|upozor/,askGuard],[/vzor|nakresl|oznac/,()=>mark()],[/sled|napad|trend|zprav/,watch]])if(r.test(l))return fn();
+  if(/^(15m|1h|4h|1d)$/.test(l))return sw(G.coin,l);
+  const m=/^([a-z0-9]{1,14}?)(?:\/?usd[tc]?)?(?:\s+(15m|1h|4h|1d))?$/i.exec(t);if(!m)return nope();await coins();const u=U.find(x=>x[0].toUpperCase()===m[1].toUpperCase());u?sw(u[0],m[2]):nope()};
+let U=[];
+async function coins(){if(U.length)return;try{const[m,c]=await hl({type:"metaAndAssetCtxs"});U=m.universe.map((u,i)=>[u.name,+c[i].markPx,+c[i].markPx/+c[i].prevDayPx-1,+c[i].dayNtlVlm,u.isDelisted]).filter(x=>!x[4]&&x[1]).sort((a,b)=>b[3]-a[3])}catch(e){}}
+function list(){const t=$("sq").value.trim().toUpperCase(),run=new Set(D.acc.filter(a=>a.h==="hl").flatMap(a=>a.q.map(q=>q[0]))),L=U.filter(x=>x[0].toUpperCase().includes(t)).sort((a,b)=>run.has(b[0])-run.has(a[0])).slice(0,80);
+  if(!L.length){$("sl").textContent=U.length?"Takový coin na Hyperliquidu není.":"Seznam se nepodařilo načíst.";return}
+  $("sl").replaceChildren(...L.map(x=>{const b=document.createElement("button"),a=[0,1,2].map(()=>document.createElement("span"));b.className="row";a[0].style.textAlign="left";a[0].textContent=x[0]+(run.has(x[0])?" · běží":"");a[1].textContent=pf(x[1]);a[2].textContent=pc(x[2]);a[2].className=x[2]>=0?"up":"dn";b.append(...a);b.onclick=()=>{$("sheet").hidden=true;sw(x[0])};return b}))}
+$("cB").onclick=async()=>{$("sheet").hidden=false;$("sq").value="";$("sl").textContent="Načítám…";await coins();list()};$("sx").onclick=()=>$("sheet").hidden=true;$("sq").oninput=list;
+for(const t in TF){const b=document.createElement("button");b.textContent=t;b.onclick=()=>sw(G.coin,t);$("tf").append(b)}
+for(const[t,fn]of ASK){const b=document.createElement("button");b.textContent=t;b.onclick=()=>{if(G.k.length){fn();try{tg.HapticFeedback.selectionChanged()}catch(e){}}};$("ask").append(b)}
+/* ───────── přepínání ───────── */
+function go(v,i){view=v;if(i!=null)cur=i;$("vAcc").hidden=!!v;$("vCh").hidden=!v;hov=-1;const B=[...$("tabs").children];B.forEach((b,j)=>b.setAttribute("aria-pressed",v?j===B.length-1:j===cur));if(v)openC();else{draw();tick()}scrollTo(0,0)}
+if(!(D&&D.acc.length&&D.acc.every(a=>a.days.length)))D=null;
+const hasA=!!D;if(!D){D={acc:[],ev:[],bot:"",upd:""};$("empty").textContent="Účet uvidíš, když appku otevřeš tlačítkem v Telegramu."}else $("empty").hidden=true;
+$("app").hidden=false;
+[...D.acc.map((a,i)=>[a.name,()=>go(0,i)]),["📊 Grafy",()=>go(1)]].forEach(([t,fn])=>{const b=document.createElement("button");b.textContent=t;b.onclick=fn;$("tabs").append(b)});
+{const q=D.acc.filter(a=>a.h==="hl").flatMap(a=>a.q);if(q.length)G.coin=q[0][0]}
+$("foot").textContent="Reálný účet = skutečné peníze na Hyperliquidu. "+(D.acc.length>1?"Binance demo = bez peněz. ":"")+"Čára = uzavřené obchody, její blikající konec = běžící obchody podle živé ceny (bez poplatků). Stav k "+D.upd+". Když se mezitím obchod otevře nebo zavře, zavři graf a otevři ho znovu.";
+try{tg.disableVerticalSwipes()}catch(e){}
+hasA?go(0,0):go(1);addEventListener("resize",()=>view?paint():draw());setInterval(()=>view?live():tick(),4000);document.addEventListener("visibilitychange",()=>view?live():tick());
 </script>
 </body>
 </html>
