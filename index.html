@@ -397,19 +397,26 @@ input::placeholder{color:var(--mu)}
   inset:16%;border:1px dashed color-mix(in srgb, var(--good) 50%, transparent);
   animation:spin 78s linear infinite reverse;
 }
-.core{
+/* Bílý maskot uprostřed kola. Plynule střídá kruh, oblý čtverec, květ, blob a ovál. */
+.wheel .core{
   position:absolute;left:50%;top:50%;z-index:1;width:27%;height:27%;max-width:92px;max-height:92px;
-  transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center;
-  background:radial-gradient(circle at 38% 30%, #ffffff, #d7e6f4 72%);
-  box-shadow:0 0 0 1px rgba(122,215,255,.65), 0 0 26px rgba(122,215,255,.35);
-  animation:coreglow 3.8s ease-in-out infinite;
+  transform:translate(-50%,-50%);pointer-events:none;
 }
-.face{display:flex;gap:8px;align-items:center}
-.face i{
+.wheel .mascot{
+  width:100%;height:100%;display:grid;place-items:center;border-radius:50%;
+  background:radial-gradient(circle at 38% 30%, #ffffff, #e9f1f8 58%, #d5e3f1 100%);
+  clip-path:polygon(50.00% 3.00%,56.13% 3.40%,62.16% 4.60%,67.99% 6.58%,73.50% 9.30%,78.61% 12.71%,83.23% 16.77%,87.29% 21.39%,90.70% 26.50%,93.42% 32.01%,95.40% 37.84%,96.60% 43.87%,97.00% 50.00%,96.60% 56.13%,95.40% 62.16%,93.42% 67.99%,90.70% 73.50%,87.29% 78.61%,83.23% 83.23%,78.61% 87.29%,73.50% 90.70%,67.99% 93.42%,62.16% 95.40%,56.13% 96.60%,50.00% 97.00%,43.87% 96.60%,37.84% 95.40%,32.01% 93.42%,26.50% 90.70%,21.39% 87.29%,16.77% 83.23%,12.71% 78.61%,9.30% 73.50%,6.58% 67.99%,4.60% 62.16%,3.40% 56.13%,3.00% 50.00%,3.40% 43.87%,4.60% 37.84%,6.58% 32.01%,9.30% 26.50%,12.71% 21.39%,16.77% 16.77%,21.39% 12.71%,26.50% 9.30%,32.01% 6.58%,37.84% 4.60%,43.87% 3.40%);
+  filter:drop-shadow(0 0 .7px rgba(122,215,255,.85)) drop-shadow(0 0 14px rgba(122,215,255,.38));
+  transform-origin:center;
+  animation:morph 15s ease-in-out infinite,bob 5.6s ease-in-out infinite,glow 3.8s ease-in-out infinite;
+}
+.wheel .face{display:flex;gap:8px;align-items:center;animation:glance 8.6s ease-in-out infinite}
+.wheel .face i{
   width:6px;height:15px;border-radius:99px;background:#121820;display:block;
-  transform-origin:center;animation:blink 5.8s ease-in-out infinite;
+  transform-origin:center;animation:blink 6.4s ease-in-out infinite;
 }
-.face i:first-child{height:11px}
+.wheel .face i:first-child{height:11px}
+.wheel .face i:last-child{animation-delay:.08s}
 .node{
   position:absolute;z-index:2;width:50px;height:50px;margin:0;padding:0;border:0;background:none;
   transform:translate(-50%,-50%);color:#f7fbff;
@@ -476,16 +483,39 @@ input::placeholder{color:var(--mu)}
 .pult-note{color:var(--mu);font-size:12px;line-height:1.45;margin:8px 2px 0}
 .pos button.tag{border-left-width:3px;border-left-color:var(--pos)}
 :root.light .wheel{--ring:rgba(8,112,184,.45)}
-:root.light .core{
-  box-shadow:0 0 0 1px rgba(8,112,184,.28), 0 8px 18px rgba(16,32,56,.06);
-  animation:none;
+:root.light .wheel .mascot{
+  background:radial-gradient(circle at 36% 28%, #ffffff, #e7eef6 46%, #b7c8da 100%);
+  filter:drop-shadow(0 0 1px rgba(16,36,64,.92)) drop-shadow(0 5px 8px rgba(16,32,56,.2));
+  animation:morph 15s ease-in-out infinite,bob 5.6s ease-in-out infinite;
 }
 :root.light .node .pip{box-shadow:0 0 0 2px #fff}
 :root.light .ac-row{background:rgba(8,112,184,.04)}
 :root.light .agent-card,:root.light .guard{background:var(--card)}
 @keyframes spin{to{transform:rotate(1turn)}}
-@keyframes blink{0%,88%,100%{transform:scaleY(1)}93%{transform:scaleY(.08)}}
-@keyframes coreglow{50%{box-shadow:0 0 0 1px rgba(122,215,255,.8), 0 0 32px rgba(122,215,255,.45)}}
+@keyframes blink{0%,36%,44%,78%,86%,100%{transform:scaleY(1)}40%,82%{transform:scaleY(.08)}}
+@keyframes glance{
+  0%,100%{transform:translate(0,0)}
+  22%{transform:translate(-2px,.35px)}
+  46%{transform:translate(1.8px,-.45px)}
+  68%{transform:translate(-.3px,.9px)}
+  86%{transform:translate(1.3px,-.2px)}
+}
+@keyframes bob{
+  0%,100%{transform:translateY(0) scale(1,1) rotate(0deg)}
+  36%{transform:translateY(-2.4px) scale(1.035,.968) rotate(-2.4deg)}
+  70%{transform:translateY(1.5px) scale(.972,1.032) rotate(2deg)}
+}
+@keyframes glow{
+  0%,100%{filter:drop-shadow(0 0 .7px rgba(122,215,255,.7)) drop-shadow(0 0 10px rgba(122,215,255,.26))}
+  50%{filter:drop-shadow(0 0 .8px rgba(122,215,255,.95)) drop-shadow(0 0 18px rgba(122,215,255,.5))}
+}
+@keyframes morph{
+  0%,10%,100%{clip-path:polygon(50.00% 3.00%,56.13% 3.40%,62.16% 4.60%,67.99% 6.58%,73.50% 9.30%,78.61% 12.71%,83.23% 16.77%,87.29% 21.39%,90.70% 26.50%,93.42% 32.01%,95.40% 37.84%,96.60% 43.87%,97.00% 50.00%,96.60% 56.13%,95.40% 62.16%,93.42% 67.99%,90.70% 73.50%,87.29% 78.61%,83.23% 83.23%,78.61% 87.29%,73.50% 90.70%,67.99% 93.42%,62.16% 95.40%,56.13% 96.60%,50.00% 97.00%,43.87% 96.60%,37.84% 95.40%,32.01% 93.42%,26.50% 90.70%,21.39% 87.29%,16.77% 83.23%,12.71% 78.61%,9.30% 73.50%,6.58% 67.99%,4.60% 62.16%,3.40% 56.13%,3.00% 50.00%,3.40% 43.87%,4.60% 37.84%,6.58% 32.01%,9.30% 26.50%,12.71% 21.39%,16.77% 16.77%,21.39% 12.71%,26.50% 9.30%,32.01% 6.58%,37.84% 4.60%,43.87% 3.40%)}
+  20%,30%{clip-path:polygon(50.00% 9.25%,55.36% 9.26%,60.88% 9.39%,66.64% 9.83%,72.55% 10.94%,78.28% 13.14%,83.23% 16.77%,86.86% 21.72%,89.06% 27.45%,90.17% 33.36%,90.61% 39.12%,90.74% 44.64%,90.75% 50.00%,90.74% 55.36%,90.61% 60.88%,90.17% 66.64%,89.06% 72.55%,86.86% 78.28%,83.23% 83.23%,78.28% 86.86%,72.55% 89.06%,66.64% 90.17%,60.88% 90.61%,55.36% 90.74%,50.00% 90.75%,44.64% 90.74%,39.12% 90.61%,33.36% 90.17%,27.45% 89.06%,21.72% 86.86%,16.77% 83.23%,13.14% 78.28%,10.94% 72.55%,9.83% 66.64%,9.39% 60.88%,9.26% 55.36%,9.25% 50.00%,9.26% 44.64%,9.39% 39.12%,9.83% 33.36%,10.94% 27.45%,13.14% 21.72%,16.77% 16.77%,21.72% 13.14%,27.45% 10.94%,33.36% 9.83%,39.12% 9.39%,44.64% 9.26%)}
+  40%,50%{clip-path:polygon(50.00% 3.00%,56.05% 4.05%,61.51% 7.04%,65.91% 11.60%,68.97% 17.14%,71.66% 21.77%,77.90% 22.10%,83.99% 23.92%,89.29% 27.32%,93.21% 32.10%,95.30% 37.86%,95.35% 44.03%,93.42% 50.00%,89.84% 55.25%,85.14% 59.41%,84.34% 64.22%,85.41% 70.44%,84.88% 76.77%,82.58% 82.58%,78.60% 87.27%,73.29% 90.34%,67.20% 91.52%,60.93% 90.78%,55.05% 88.38%,50.00% 84.78%,44.95% 88.38%,39.07% 90.78%,32.80% 91.52%,26.71% 90.34%,21.40% 87.27%,17.42% 82.58%,15.12% 76.77%,14.59% 70.45%,15.66% 64.22%,14.86% 59.41%,10.16% 55.25%,6.58% 50.00%,4.65% 44.03%,4.70% 37.86%,6.79% 32.10%,10.71% 27.32%,16.01% 23.92%,22.10% 22.10%,28.34% 21.77%,31.03% 17.14%,34.09% 11.60%,38.49% 7.04%,43.95% 4.05%)}
+  60%,70%{clip-path:polygon(50.00% 12.86%,54.71% 14.20%,59.16% 15.81%,63.31% 17.87%,67.07% 20.43%,70.42% 23.39%,73.51% 26.49%,76.66% 29.55%,80.18% 32.57%,84.22% 35.83%,88.54% 39.67%,92.52% 44.40%,95.38% 50.00%,96.44% 56.11%,95.40% 62.16%,92.45% 67.58%,88.19% 72.05%,83.33% 75.57%,78.45% 78.45%,73.79% 81.01%,69.29% 83.42%,64.74% 85.58%,59.97% 87.21%,55.00% 87.98%,50.00% 87.77%,45.17% 86.70%,40.59% 85.10%,36.20% 83.32%,31.82% 81.49%,27.36% 79.51%,22.93% 77.07%,18.87% 73.89%,15.61% 69.85%,13.47% 65.13%,12.46% 60.06%,12.26% 54.97%,12.37% 50.00%,12.37% 45.05%,12.15% 39.86%,12.00% 34.26%,12.48% 28.34%,14.16% 22.50%,17.36% 17.36%,22.00% 13.50%,27.61% 11.22%,33.61% 10.43%,39.48% 10.75%,44.95% 11.67%)}
+  80%,90%{clip-path:polygon(50.00% 3.00%,56.09% 3.76%,61.81% 5.93%,66.89% 9.23%,71.20% 13.29%,74.72% 17.79%,77.52% 22.48%,79.69% 27.22%,81.33% 31.91%,82.52% 36.53%,83.33% 41.07%,83.79% 45.55%,83.94% 50.00%,83.79% 54.45%,83.33% 58.93%,82.52% 63.47%,81.33% 68.09%,79.69% 72.78%,77.52% 77.52%,74.72% 82.21%,71.20% 86.71%,66.89% 90.77%,61.81% 94.07%,56.09% 96.24%,50.00% 97.00%,43.91% 96.24%,38.19% 94.07%,33.11% 90.77%,28.80% 86.71%,25.28% 82.21%,22.48% 77.52%,20.31% 72.78%,18.67% 68.09%,17.48% 63.47%,16.67% 58.93%,16.21% 54.45%,16.06% 50.00%,16.21% 45.55%,16.67% 41.07%,17.48% 36.53%,18.67% 31.91%,20.31% 27.22%,22.48% 22.48%,25.28% 17.79%,28.80% 13.29%,33.11% 9.23%,38.19% 5.93%,43.91% 3.76%)}
+}
 @keyframes pulse{
   0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.4), 0 0 0 2px color-mix(in srgb, var(--ac) 75%, white), 0 0 14px color-mix(in srgb, var(--ac) 55%, transparent)}
   50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.5), 0 0 0 3px var(--ac), 0 0 18px var(--ac)}
@@ -522,7 +552,7 @@ input::placeholder{color:var(--mu)}
   .rise,#vAcc.enter .pult,#vAcc.enter .hero,#vAcc.enter .panel,#vAcc.enter .term,
   #vCh.enter .hd,#vCh.enter .seg,#vCh.enter .cv,#vCh.enter .ask,#vCh.enter #fm,
   .live::before,.ring,.halo,.mark,.wash.tick-up::after,.wash.tick-dn::after,svg.draw .eqfill,
-  .wheel::before,.wheel::after,.core,.face i,.node.on .orb{animation:none!important}
+  .wheel::before,.wheel::after,.wheel .mascot,.wheel .face,.wheel .face i,.core,.face i,.node.on .orb{animation:none!important}
   .strip,.tabs .ind,.seg .ind,.pos i::after,svg .eqline,svg .eqglow,.ask button,.pos button,.tabs button,.seg button,.node .orb,.ac-row{transition:none!important}
 }
 </style>
@@ -708,8 +738,10 @@ function pnlOf(row){const p=mid[String(row[0]||"").toUpperCase()],e=+row[2];retu
 function mountWheel(){
   const w=$("wheel");if(!w||w.dataset.ready)return;w.dataset.ready="1";
   const face=document.createElement("div");face.className="core";face.setAttribute("aria-hidden","true");
+  const body=document.createElement("div");body.className="mascot";
   const eyes=document.createElement("span");eyes.className="face";
-  eyes.append(document.createElement("i"),document.createElement("i"));face.appendChild(eyes);w.appendChild(face);
+  eyes.append(document.createElement("i"),document.createElement("i"));
+  body.appendChild(eyes);face.appendChild(body);w.appendChild(face);
   AGENTS.forEach((g,i)=>{
     const b=document.createElement("button");b.type="button";b.className="node";b.dataset.id=g.id;b.setAttribute("role","radio");
     b.style.setProperty("--ac",g.c);if(g.ink)b.style.setProperty("--ink",g.ink);
