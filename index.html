@@ -80,7 +80,7 @@ form button{width:46px;border:0;border-radius:14px;background:#2a6fc4;color:#fff
     <div class="cv"><canvas id="cv" role="img" aria-label="Svíčkový graf"></canvas><div class="oh" id="oh"></div><div class="msg" id="msg"></div></div>
     <div class="ask" id="ask"></div>
     <div class="card" id="ans" aria-live="polite" hidden></div>
-    <form id="fm"><input id="q" autocomplete="off" enterkeyhint="go" placeholder="Třeba: BTC 4h, vzory, fvg" aria-label="Dotaz na graf"><button aria-label="Odeslat">↑</button></form>
+    <form id="fm"><input id="q" autocomplete="off" enterkeyhint="go" placeholder="Třeba: BTC 4h, vzory, hlídej" aria-label="Dotaz na graf"><button aria-label="Odeslat">↑</button></form>
     <p class="foot">Svíčky jsou z Hyperliquidu, objem Δ (nákupy minus prodeje) z Binance. Vzory kreslí pevná pravidla přímo v telefonu. Je to pohled na graf, ne signál: bot obchoduje jen podle vlastních otestovaných pravidel.</p>
   </section>
 </div>
@@ -258,6 +258,7 @@ function analyze(){
 const mine=()=>{for(const a of D.acc)if(a.h==="hl")for(const q of a.q)if(q[0]===G.coin)return q;return null},near65=q=>q[4]&&Math.abs(q[4]/q[2]-1)<.65;
 function base(){   // běžící obchod a důležitá data jsou v grafu vždy
   const o=[],q=mine();if(q&&q[3]){o.push({k:"h",p:q[2],c:"var(--mu)",l:"Vstup "+(q[1]<0?"short ":"long ")+pf(q[2]),dash:1,edge:1});o.push({k:"h",p:q[3],c:"var(--bad)",l:"Stop "+pf(q[3]),dash:1,edge:1});if(near65(q))o.push({k:"h",p:q[4],c:"var(--good)",l:"Cíl "+pf(q[4]),dash:1,edge:1})}
+  if(G.k.length>3){const K=G.k[G.k.length-1];if(G.fk!==K.t+"|"+K.c+"|"+G.coin+G.tf){G.fk=K.t+"|"+K.c+"|"+G.coin+G.tf;G.fv=fvgs().ov}o.unshift(...G.fv)}   // FVG vždy v grafu (přání uživatele)
   for(const[t,l]of D.ev)o.push({k:"v",t,l});return o;
 }
 const calm=matchMedia("(prefers-reduced-motion:reduce)").matches,ST=520;let raf=0;
@@ -268,11 +269,10 @@ function fvgs(){   // neuzavřené FVG: mezera mezi svíčkou i−2 a i aspoň 0
     for(let j=i+1;j<N;j++){if(u?k[j].c<lo:k[j].c>hi){ok=0;break}if(u)hi=Math.min(hi,Math.max(lo,k[j].l));else lo=Math.max(lo,Math.min(hi,k[j].h))}   // částečně vyplněná se zmenší
     if(ok&&hi-lo>.05*A[i])Z.push({u,lo,hi,t:k[i-1].t,d:Math.abs((lo+hi)/2-px)})}}
   const pick=u=>Z.filter(z=>z.u===u).sort((x,y)=>x.d-y.d).slice(0,3);
-  for(const z of[...pick(1),...pick(0)]){ov.push({k:"r",f:z.t,p1:z.lo,p2:z.hi,c:z.u?"var(--good)":"var(--bad)",l:(z.u?"FVG ↑ ":"FVG ↓ ")+pf(z.lo)+"–"+pf(z.hi)});
+  for(const z of[...pick(1),...pick(0)]){ov.push({k:"r",f:z.t,p1:z.lo,p2:z.hi,c:z.u?"var(--good)":"var(--bad)",l:"FVG"});
     tx.push([z.u?"var(--good)":"var(--bad)",(z.u?"Bullish FVG ":"Bearish FVG ")+pf(z.lo)+"–"+pf(z.hi)+(z.hi<px?" pod cenou ("+pc(z.hi/px-1)+")":z.lo>px?" nad cenou ("+pc(z.lo/px-1)+")":", cena je právě v ní")+"."])}
   return{ov,tx};
 }
-function fvgShow(){const F=fvgs();anim(F.ov);say("FVG v grafu "+G.coin+" "+G.tf,F.tx.length?F.tx:[["","Neuzavřené FVG tu teď nejsou."]],"Zelené = mezera po růstu, červené = po poklesu; ukazuju nejbližší 3 z každé strany. V testech 2020–26 nákup ani prodej u FVG nevydělával, je to jen orientace.")}
 function mark(first){const A=analyze();anim(A.ov);say("Co je v grafu "+G.coin+" "+G.tf,A.tx.length?A.tx:[["","Žádný výrazný vzor tu teď není."]],first?"":"Vzory samy o sobě v testech nevydělávaly, ber je jako orientaci.")}
 const ix=t=>{const k=G.k,n=k.length,T=TF[G.tf];if(t>=k[n-1].t)return n-1+(t-k[n-1].t)/T;if(t<=k[0].t)return(t-k[0].t)/T;let a=0,b=n-1;while(b-a>1){const m=(a+b)>>1;k[m].t<=t?a=m:b=m}return a+(t-k[a].t)/(k[b].t-k[a].t)};
 const V={};
@@ -353,11 +353,11 @@ function often(){
   if(n<30)return say("Včerejší maximum a minimum",[["","Na tenhle coin je zatím málo historie."]]);const p=x=>Math.round(x/n*100)+" %",t=G.day[G.day.length-1],y=G.day[G.day.length-2];
   say("Jak často "+G.coin+" překoná včerejšek",[["var(--good)","Včerejší maximum překonal v "+p(h)+" dní."],["var(--bad)","Pod včerejší minimum spadl v "+p(l)+" dní."],["var(--mu)","Obojí v jednom dni "+p(b)+", ani jedno "+p(z)+"."],["var(--s)","Dnes: maximum "+(t.h>y.h?"už překonal":"zatím ne")+", minimum "+(t.l<y.l?"už prorazil":"zatím ne")+"."]],"Spočítáno z posledních "+n+" dní. Den začíná v 1:00, v létě ve 2:00.");
 }
-const ASK=[["✏️ Nakresli vzory",()=>mark()],["🟪 FVG",fvgShow],["👀 Co sledovat",watch],["📊 Včerejší max a min",often],["🔔 Hlídej cenu",askGuard]];
-const nope=()=>say("Tomu nerozumím",[["","Napiš coin a graf, třeba BTC 4h."],["","Nebo jedno slovo: vzory, fvg, sledovat, včera, hlídej."]],"Není to umělá inteligence, jen pevné příkazy.");
+const ASK=[["✏️ Nakresli vzory",()=>mark()],["👀 Co sledovat",watch],["📊 Včerejší max a min",often],["🔔 Hlídej cenu",askGuard]];
+const nope=()=>say("Tomu nerozumím",[["","Napiš coin a graf, třeba BTC 4h."],["","Nebo jedno slovo: vzory, sledovat, včera, hlídej."]],"Není to umělá inteligence, jen pevné příkazy.");
 const sw=(c,t)=>{G.coin=c;if(t)G.tf=t.toLowerCase();openC()};
 $("fm").onsubmit=async e=>{e.preventDefault();const t=$("q").value.trim();if(!t)return;$("q").value="";$("q").blur();const l=t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
-  if(G.k.length)for(const[r,fn]of[[/vcer|casto/,often],[/hlid|alarm|upozor/,askGuard],[/^fvg|mezer|imbal/,fvgShow],[/vzor|nakresl|oznac/,()=>mark()],[/sled|napad|trend|zprav/,watch]])if(r.test(l))return fn();
+  if(G.k.length)for(const[r,fn]of[[/vcer|casto/,often],[/hlid|alarm|upozor/,askGuard],[/vzor|nakresl|oznac/,()=>mark()],[/sled|napad|trend|zprav/,watch]])if(r.test(l))return fn();
   if(/^(15m|1h|4h|1d)$/.test(l))return sw(G.coin,l);
   const m=/^([a-z0-9]{1,14}?)(?:\/?usd[tc]?)?(?:\s+(15m|1h|4h|1d))?$/i.exec(t);if(!m)return nope();await coins();const u=U.find(x=>x[0].toUpperCase()===m[1].toUpperCase());u?sw(u[0],m[2]):nope()};
 let U=[];
