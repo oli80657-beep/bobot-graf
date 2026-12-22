@@ -117,28 +117,10 @@ form button{width:50px;font-size:20px}
 .sheet{position:fixed;inset:0;background:var(--bg);z-index:5;padding:12px 14px;display:flex;flex-direction:column;gap:8px}.sheet>div:last-child{overflow:auto;flex:1}
 .sheet .row{display:grid;grid-template-columns:1fr auto 74px;gap:10px;align-items:center;width:100%;min-height:48px;border:0;border-bottom:1px solid var(--gr);background:none;text-align:left;font-variant-numeric:tabular-nums}.sheet .row span{text-align:right}.sheet .top{align-items:center;gap:6px}.sheet .top button{min-height:48px;border:0;background:none;color:var(--mu);padding:0 8px}
 #empty{padding:22px 4px;color:var(--mu)}
-/* mazlíček z Claude Code: nálada podle dneška, ťuknutí = skok; chodí po lince displeje */
-.pet{position:relative;flex:none;width:128px;height:66px;pointer-events:none;margin-bottom:-1px}
-.pet button{position:absolute;left:0;bottom:0;width:62px;height:62px;padding:0;border:0;background:none;pointer-events:auto;animation:pw 14s linear infinite}
-.pet svg{position:absolute;left:0;bottom:0;width:62px;height:62px;overflow:visible}
-.pet rect{fill:#d97757;shape-rendering:crispEdges}.pet .ey{fill:#1a1a19}
-.pet g{transform-box:fill-box}
-.bd{animation:pb .6s steps(2,jump-none) infinite}.ey{transform-box:fill-box;transform-origin:center;animation:pk 4.2s infinite}
-.la{animation:pl .5s steps(1) infinite}.lb{animation:pl .5s steps(1) -.25s infinite}
-.pet text{font:700 5px system-ui;fill:var(--mu);opacity:0}
-.hop .jp{animation:pj .55s cubic-bezier(.3,.7,.4,1)}.hop .fx{animation:pf .9s ease-out}
-.happy .ar{animation:pa .5s steps(2,jump-none) infinite}.happy .fx{fill:var(--good)}
-.sad button{animation-duration:26s}.sad .bd{animation-duration:1.4s}.sad .ey{transform:translateY(1px) scaleY(.5);animation:none}
-.sleep button{animation:none;left:33px}.sleep .la,.sleep .lb{animation:none}.sleep .bd{animation-duration:2.6s}.sleep .ey{transform:scaleY(.25);animation:none}
-.sleep .zz{animation:pz 3s ease-out infinite}
-@keyframes pw{0%,8%{transform:translateX(0)}42%,58%{transform:translateX(66px)}92%,100%{transform:translateX(0)}}
-@keyframes pb{from{transform:none}to{transform:translateY(.6px)}}
-@keyframes pk{0%,94%,100%{transform:none}96%,98%{transform:scaleY(.1)}}
-@keyframes pl{0%{transform:none}50%{transform:translateY(-1px)}}
-@keyframes pa{from{transform:none}to{transform:translateY(-2px)}}
-@keyframes pj{0%{transform:none}20%{transform:translateY(1px)}55%{transform:translateY(-6px)}100%{transform:none}}
-@keyframes pf{0%{opacity:0;transform:none}25%{opacity:1}100%{opacity:0;transform:translateY(-6px)}}
-@keyframes pz{0%{opacity:0;transform:none}30%{opacity:.9}100%{opacity:0;transform:translate(4px,-6px)}}
+/* mazlíček (PET): stojí na lince displeje, plátno 112 × 88 px */
+.pet{position:relative;flex:none;width:128px;height:66px;margin-bottom:-1px;pointer-events:none}.pet.up{z-index:6}
+.pet button{position:absolute;left:0;bottom:0;width:48px;height:44px;padding:0;border:0;background:none;pointer-events:auto;touch-action:none;cursor:grab;-webkit-tap-highlight-color:transparent}
+.pet canvas{position:absolute;left:-32px;bottom:0;width:112px;height:88px;min-height:0;cursor:inherit;pointer-events:none;image-rendering:pixelated}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -150,10 +132,7 @@ form button{width:50px;font-size:20px}
   <div class="hero">
     <p class="inf" id="inf" hidden></p>
     <div class="top"><div><p class="lab" id="lab"></p><p class="big" id="big"></p><p class="sub" id="sub"></p></div>
-    <div class="pet" id="pet"><button aria-label="Mazlíček Claude"><svg viewBox="0 -8 18 18" aria-hidden="true"><g class="jp">
-      <g class="la"><rect x="4" y="8" width="1" height="2"/><rect x="11" y="8" width="1" height="2"/></g><g class="lb"><rect x="6" y="8" width="1" height="2"/><rect x="13" y="8" width="1" height="2"/></g>
-      <g class="bd"><rect x="3" y="0" width="12" height="8"/><g class="ar"><rect x="1" y="4" width="2" height="2"/><rect x="15" y="4" width="2" height="2"/></g><rect class="ey" x="5" y="2" width="1" height="2"/><rect class="ey" x="12" y="2" width="1" height="2"/></g></g>
-      <text class="fx" x="7.5" y="-1.5">♥</text><text class="zz" x="13" y="-1">z</text></svg></button></div></div>
+    <div class="pet" id="pet"><button aria-label="Mazlíček Claude"><canvas aria-hidden="true"></canvas></button></div></div>
     <dl class="kv" id="kv"></dl>
     <p class="cap" id="cap"></p>
     <p class="leg" id="leg"><span id="l1"></span><span id="l2"></span></p>
@@ -277,13 +256,72 @@ function page(a){   // co se během dívání nemění: páska, strategie, dny, 
   $("foot").textContent="Stav z bota "+D.upd+". Nově otevřený nebo zavřený obchod uvidíš, když appku otevřeš znovu.";
   $("help").replaceChildren(...[...ps1.length?[["long / short","sázka na růst / na pokles ceny."],["stop","tady se obchod sám zavře se ztrátou, aby nebyla větší."],["cíl","tady se obchod sám zavře se ziskem."],["1 : 2,3","možný zisk je 2,3× větší než možná ztráta."],...ps1.some(x=>(x[3]-x[2])*x[1]>=-.005)?[["bez rizika","stop je posunutý tak, že obchod neskončí ve ztrátě."]]:[]]:a.h==="bn"?[["▲ / ▼","sázka na růst / na pokles ceny."]]:[],["zavřeno / běží","výsledek hotových obchodů / obchodů, které ještě nejsou u konce."],["graf","čára = celkový výsledek, sloupce = jednotlivé dny."],...re?[["částky u stopu a cíle","jsou bez poplatků."]]:[["bez peněz","bot jen zkouší, nic nevyděláš ani neztratíš."]]].map(([b,t])=>{const l=mk("li");l.append(mk("b","",b)," – "+t);return l}));
 }
-const pet=$("pet");let petV=null;
-function hop(c){pet.querySelector(".fx").textContent=c;pet.classList.remove("hop");void pet.offsetWidth;pet.classList.add("hop")}
-pet.firstElementChild.onclick=()=>hop("♥");
+/* mazlíček jako v Claude Code (vlastní kresba): 12 snímků za sekundu na mřížce 2 px. Chodí krabem, mává, tancuje, kouká na graf, protahuje se,
+   po minutě a půl klidu usne; klepnutí = skok nebo probuzení, dá se chytit a přenést. Nálada podle dneška (mood). */
+const PET=(()=>{
+  const box=$("pet"),btn=box.firstElementChild,cv=btn.firstElementChild,g=cv.getContext("2d"),W=56,H=44,MX=28,XM=40;cv.width=W;cv.height=H;
+  const O="#d97757",S="#bb6446",E="#1a1a19",still=matchMedia("(prefers-reduced-motion:reduce)").matches,rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+  let col={},M="happy",X=20,Y=0,sc=null,f=0,dir=1,rest=Date.now(),fx=null,drag=null,vy=0,n0=0;
+  const css=()=>{const c=getComputedStyle(box);col={g:c.getPropertyValue("--good").trim()||"#3ddc91",b:c.getPropertyValue("--bad").trim()||"#ff6b70",m:c.getPropertyValue("--mu").trim()||"#93a4ad"}};
+  const R=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)};
+  const HEART=[".#.#.","#####","#####",".###.","..#.."],PLUS=["..#..","..#..","#####","..#..","..#.."],ZET=["####","...#","..#.",".#..","####"];
+  const bits=(m,c,x,y)=>m.forEach((r,j)=>[...r].forEach((k,i)=>k==="#"&&R(c,x+i,y+j,1,1)));
+  function draw(p){   // y zvednutí těla, j výskok, q přikrčení, l náklon, t otočení −1…1, a ruce [levá, pravá] (číslo = níž/výš, "u" nahoře, "d" šikmo), n nohy, e oči, ex/ey pohled
+    g.clearRect(0,0,W,H);const q=p.q||0,l=p.l||0,t=p.t||0,j=p.j||0,y=p.y||0,x0=MX-8+(p.x||0),yb=H-4-j-y+q,top=yb-12,off=i=>Math.round(l*(i-7)/7);
+    const legs=p.n||[[0,0],[0,0],[0,0],[0,0]];[0,4,10,14].forEach((x,i)=>{const[dx,up]=legs[i],o=off(x),h=Math.max(1,4-q+y-up-Math.max(0,o));R(t>0&&i===0||t<0&&i===3?S:O,x0+x+dx,yb+o-1,2,h+1)});
+    const arm=(s,v)=>{const lf=s<0,o=off(lf?0:14),back=lf?t>.3:t<-.3,c=back?S:O,w=back?3:4;
+      if(v==="u")R(c,lf?x0:x0+12,top+o-4,4,5);else if(v==="d")R(c,lf?x0-3:x0+15,top+o-1,4,4);else R(c,lf?x0-w:x0+16,top+4+o+(v||0),w,4)};
+    arm(-1,(p.a||[0,0])[0]);arm(1,(p.a||[0,0])[1]);
+    for(let i=0;i<16;i+=2)R(t>0&&i<4*t||t<0&&i>=16+4*t?S:O,x0+i,top+off(i),2,12);
+    const e=p.e||"o",ex=Math.round(3*t)+(p.ex||0),ey=p.ey||0;[2,12].forEach(i=>{const x=x0+Math.max(1,Math.min(13,i+ex)),z=top+2+off(i)+ey;
+      if(e==="o")R(E,x,z,2,2);else if(e==="O")R(E,x,z-1,2,3);else if(e==="-")R(E,x,z+1,2,1);else if(e==="h"){R(E,x,z+1,3,1);R(E,x+1,z+2,2,1)}else{R(E,x-1,z+1,1,1);R(E,x,z,2,1);R(E,x+2,z+1,1,1)}});
+    (p.c||[]).forEach(([x,o,c])=>{const a=Math.min(o,c),h=Math.max(1,Math.abs(c-o));R(c<o?col.g:col.b,x,H-8+a,3,h);R(c<o?col.g:col.b,x+1,H-10+a,1,h+4)});
+    for(let i=0;i<(p.z||0);i++)bits(ZET,col.m,MX-7+i*7,top-8-i);
+    if(p.w)R("#7cc0ff",x0+3+ex,top+5+p.w,1,2);
+    if(fx){const k=fx.f++;if(k<16)bits(fx.c==="+"?PLUS:HEART,fx.c==="+"?col.g:"#ff6b7a",MX-2,Math.max(0,top-7-(k>>1)));if(fx.c==="+"&&k<14)[-14,-9,10,15].forEach((d,i)=>R(i%2?col.g:"#ffc94d",MX+d+(d>0?k>>2:-(k>>2)),top-3-[3,6,7,4][i]+Math.abs(k-5),1,1));if(k>16)fx=null}
+  }
+  const STEP=[[0,[[0,0],[1,1],[0,0],[1,1]]],[1,[[-1,0],[2,0],[-1,0],[2,0]]],[1,[[0,1],[1,0],[0,1],[1,0]]],[0,[[1,0],[-1,0],[1,0],[-1,0]]]];
+  const blink=f=>f%46>43?"-":"o";
+  const SC={
+    idle:n=>f=>f<n&&(M==="sad"?{q:1,a:[2,2],e:f%30<22?"-":"o",ey:1,w:f%60>34&&f%60<48?(f%60-34)>>1:0}:{q:f%16>7?1:0,e:blink(f+20)}),
+    walk:to=>{dir=to>X?1:-1;const sl=M==="sad"?3:1;return f=>{if(f%sl===0){if(X===to)return 0;X+=dir}const[y,n]=STEP[(f/sl|0)%4];return{y,n,t:dir,a:[sl>1?2:0,sl>1?2:0],e:sl>1?"-":blink(f)}}},
+    look:()=>f=>f<44&&{t:f<6||f>38?0:f<20?-.6:f<24?0:.6,e:blink(f+4),a:[0,0]},
+    wave:()=>f=>f<34&&{l:-1,a:[0,f%6<3?"u":"d"],e:"^",q:f%12>5?1:0},
+    dance:()=>f=>{const k=(f/4|0)%4;return f<48&&{l:[-2,0,2,0][k],y:k%2,a:[["u",0],["d","d"],[0,"u"],["d","d"]][k],e:"^",n:[[0,k===0?1:0],[0,0],[0,0],[0,k===2?1:0]]}},
+    stretch:()=>f=>{const w=f%6<3?0:1;if(f<3)return{e:"-"};if(f<17)return{t:.8,l:-1,q:w,a:[1,-1],n:[[-2-w,0],[-2,0],[-1,0],[2,0]],e:"-"};if(f<20)return{};if(f<34)return{t:-.8,l:1,q:w,a:[-1,1],n:[[-2,0],[1,0],[2,0],[2+w,0]],e:"-"};
+      if(f<37)return{};if(f<49)return{l:2,q:w,a:["u",3],n:[[-2,0],[-1,0],[1,0],[2,0]]};if(f<52)return{};if(f<64)return{l:-2,q:w,a:[3,"u"],n:[[-2,0],[-1,0],[1,0],[2,0]]};return 0},
+    chart:()=>{const up=M!=="sad";let v=up?0:-18;const C=[0,1,2,3].map(i=>{const o=v;v+=(up?-1:1)*(i===1?-rnd(2,3):rnd(5,7));return[MX+13+i*4,o,v]});X=Math.min(X,22);
+      return f=>f<76&&{t:f<60?.7:0,a:[0,f>8&&f<60?-3+(f%10<5?0:1):f>62&&up?"u":0],e:f<60?blink(f+3):up?"^":"-",q:f%14>6?1:0,x:-4,c:C.slice(0,f>10?Math.min(4,1+((f-10)/9|0)):0)}},
+    shake:()=>f=>f<30&&{t:f%8<4?-.5:.5,e:"-",q:1,a:[2,2]},
+    hop:()=>f=>f<2?{q:2,e:"^"}:f<11?{j:[3,6,8,9,9,8,6,3,0][f-2],a:["u","u"],e:"^",n:[[-1,1],[0,1],[0,1],[1,1]]}:f<13?{q:2,e:"^"}:f<18&&{q:f<15?1:0,e:"^"},
+    snooze:()=>f=>f<4?{e:"-"}:{q:f<7?1:2+(f%30>14?1:0),l:f%30>14?1:0,e:"h",ey:f<7?0:2,a:[1,1],z:f<12?0:(f/8|0)%4},
+    drag:()=>f=>({a:["d","d"],e:"O",j:2,n:[[f%6<3?-1:0,f%4<2?0:1],[0,f%4<2?1:0],[0,f%4<2?0:1],[f%6<3?1:0,f%4<2?1:0]]}),
+    land:()=>f=>f<9&&{q:[3,3,2,1,0,1,1,0,0][f],e:f<4?"-":"o",a:[f<4?2:0,f<4?2:0]}};
+  const play=(k,...a)=>{sc=SC[k](...a);sc.k=k;f=0};
+  function next(){
+    if(M==="sleep"||Date.now()-rest>9e4)return play("snooze");
+    if(sc&&sc.k!=="idle")return play("idle",rnd(9,M==="sad"?50:26));
+    const L=M==="sad"?[["walk",5],["shake",2],["chart",2],["look",2]]:[["walk",6],["dance",2],["wave",2],["chart",3],["look",1],["stretch",1]];
+    let r=Math.random()*L.reduce((s,q)=>s+q[1],0);const k=L.find(q=>(r-=q[1])<0)[0];
+    if(k==="walk"){let to=rnd(0,XM);if(Math.abs(to-X)<9)to=X>XM/2?rnd(0,8):rnd(XM-8,XM);play(k,to)}else play(k)}
+  const put=()=>{btn.style.transform=`translate(${X*2+(drag?drag.dx:0)}px,${Y}px)`};
+  function step(){
+    if(!drag&&Y<0){vy+=5;Y=Math.min(0,Y+vy);if(!Y){play("land");put()}else{draw(SC.drag()(f++));return put()}}
+    if(!sc)next();let p=sc(f++);if(!p){next();p=sc(f++)||{}}draw(p);put()}
+  const wake=()=>{const z=sc&&sc.k==="snooze";rest=Date.now();return z};
+  const hop=c=>{css();fx={c,f:0};play("hop")};
+  btn.onpointerdown=e=>{e.preventDefault();btn.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,dx:0,on:false,w:wake()}};
+  btn.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.on&&Math.hypot(dx,dy)<6)return;if(!drag.on){drag.on=true;box.classList.add("up");play("drag")}drag.dx=dx;Y=Math.min(0,dy);put()};
+  btn.onpointerup=btn.onpointercancel=()=>{if(!drag)return;const d=drag;drag=null;if(d.on){X=Math.max(0,Math.min(XM,Math.round(X+d.dx/2)));vy=0;box.classList.remove("up");if(!Y)play("land")}else if(d.w&&M!=="sleep")play("stretch");else hop("♥")};
+  btn.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();wake();hop("♥")}};
+  addEventListener("pointerdown",e=>{if(!btn.contains(e.target)&&wake()&&M!=="sleep")play("stretch")},{passive:true});
+  css();draw({});put();if(!still)setInterval(()=>{if(!document.hidden&&box.offsetParent)step()},83);
+  return{hop,play,step,draw,set:m=>{if(m!==M){css();M=m;if(sc&&sc.k!=="hop")sc=null}}};
+})();
+let petV=null;
 function mood(a){   // veselý = dnes v plusu, smutný = v minusu, spí = nic neběží a dnes nic nezavřel; poskočí, když zisk roste
-  const v=a.days[a.days.length-1].v+(a.o?a.o[1]:0),m=!a.o&&Math.abs(v)<.005?"sleep":v>=0?"happy":"sad";
-  for(const k of["sleep","happy","sad"])pet.classList.toggle(k,k===m);
-  if(petV&&petV[0]===a&&v-petV[1]>=.03){hop("+");petV=[a,v]}else if(!petV||petV[0]!==a||v<petV[1])petV=[a,v];
+  const v=a.days[a.days.length-1].v+(a.o?a.o[1]:0);PET.set(!a.o&&Math.abs(v)<.005?"sleep":v>=0?"happy":"sad");
+  if(petV&&petV[0]===a&&v-petV[1]>=.03){PET.hop("+");petV=[a,v]}else if(!petV||petV[0]!==a||v<petV[1])petV=[a,v];
 }
 let busy=false,mid={};
 async function tick(){   // živě jen otevřená záložka a jen když je stránka vidět
