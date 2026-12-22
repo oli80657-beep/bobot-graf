@@ -56,6 +56,8 @@ form button{width:46px;border:0;border-radius:14px;background:#2a6fc4;color:#fff
 .sheet{position:fixed;inset:0;background:var(--bg);z-index:5;padding:14px 16px;display:flex;flex-direction:column;gap:10px}.sheet>div:last-child{overflow:auto;flex:1}
 .sheet .row{display:grid;grid-template-columns:1fr auto 74px;gap:10px;align-items:center;width:100%;min-height:48px;border:0;border-bottom:1px solid var(--gr);background:none;color:var(--tx);font:inherit;text-align:left;font-variant-numeric:tabular-nums}.sheet .row span{text-align:right}.sheet .top{display:flex;gap:8px}.sheet .top button{border:0;background:none;color:var(--mu);font:inherit;padding:0 6px}
 :focus-visible{outline:2px solid var(--s);outline-offset:1px}
+.tabs{overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tabs button{flex:1 0 auto!important;padding:4px 8px!important;white-space:nowrap}
+.kdo{display:inline-block;margin:0 0 6px;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:600;background:var(--gr);color:var(--tx)}.kdo.re{background:var(--good);color:var(--bg)}
 /* mazlíček z Claude Code: nálada podle dneška, ťuknutí = skok */
 #vAcc{position:relative}
 .pet{position:absolute;right:0;top:-5px;width:128px;height:66px;pointer-events:none}
@@ -104,7 +106,7 @@ form button{width:46px;border:0;border-radius:14px;background:#2a6fc4;color:#fff
     <g class="la"><rect x="4" y="8" width="1" height="2"/><rect x="11" y="8" width="1" height="2"/></g><g class="lb"><rect x="6" y="8" width="1" height="2"/><rect x="13" y="8" width="1" height="2"/></g>
     <g class="bd"><rect x="3" y="0" width="12" height="8"/><g class="ar"><rect x="1" y="4" width="2" height="2"/><rect x="15" y="4" width="2" height="2"/></g><rect class="ey" x="5" y="2" width="1" height="2"/><rect class="ey" x="12" y="2" width="1" height="2"/></g></g>
     <text class="fx" x="7.5" y="-1.5">♥</text><text class="zz" x="13" y="-1">z</text></svg></button></div>
-  <p class="lab" id="lab"></p>
+  <span class="kdo" id="kdo" hidden></span><p class="lab" id="lab"></p>
   <p class="big" id="big"></p>
   <p class="sub" id="sub"></p>
   <p class="sub" id="run" hidden></p>
@@ -138,12 +140,27 @@ if(tg){try{tg.ready();tg.expand();if(tg.colorScheme==="light")document.documentE
 const f=(x,s=true)=>{const a=Math.abs(x).toFixed(2).replace(".",",");return(Math.abs(x)<.005?"":x<0?"−":s?"+":"")+a};
 const DAY=864e5,dl=t=>{const d=new Date(t);return d.getUTCDate()+". "+(d.getUTCMonth()+1)+"."};
 const trim=d=>{const i=d.findIndex(x=>x.v||x.w);return d.slice(i<0?-1:i)};   // dny před prvním obchodem pryč
+function inflate(s){   // rozbalení dat z adresy (deflate) – vlastní, ať to jde i ve starším telefonu
+  let p=0,b=0,n=0;const o=[],bit=k=>{while(n<k){b|=s[p++]<<n;n+=8}const v=b&((1<<k)-1);b>>>=k;n-=k;return v},
+    huf=L=>{const c=Array(16).fill(0),a=[0,0],t=[];L.forEach(l=>c[l]++);c[0]=0;for(let i=2;i<16;i++)a[i]=a[i-1]+c[i-1];L.forEach((l,i)=>{if(l)t[a[l]++]=i});return[c,t]},
+    sym=([c,t])=>{let k=0,f=0,i=0;for(let l=1;l<16;l++){k|=bit(1);if(k-c[l]<f)return t[i+k-f];i+=c[l];f=(f+c[l])<<1;k<<=1}throw Error("data")},
+    LB=[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258],LE=[0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0],
+    DB=[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577];
+  for(let end=0;!end;){end=bit(1);const ty=bit(2);
+    if(!ty){b=n=0;const l=s[p]|s[p+1]<<8;p+=4;for(let i=0;i<l;i++)o.push(s[p++]);continue}
+    let A,B;if(ty===1){A=huf(Array.from({length:288},(_,i)=>i<144?8:i<256?9:i<280?7:8));B=huf(Array(30).fill(5))}
+    else{const hl=bit(5)+257,hd=bit(5)+1,hc=bit(4)+4,c=Array(19).fill(0);for(let i=0;i<hc;i++)c[[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15][i]]=bit(3);
+      const H=huf(c),L=[];while(L.length<hl+hd){const x=sym(H);if(x<16)L.push(x);else{const v=x===16?L[L.length-1]:0;for(let r=x===16?3+bit(2):x===17?3+bit(3):11+bit(7);r--;)L.push(v)}}
+      A=huf(L.slice(0,hl));B=huf(L.slice(hl))}
+    for(let x;(x=sym(A))!==256;){if(x<256){o.push(x);continue}
+      const l=LB[x-257]+bit(LE[x-257]),d=sym(B),q=DB[d]+bit(d<4?0:(d>>1)-1);for(let i=0;i<l;i++)o.push(o[o.length-q])}}
+  return Uint8Array.from(o)}
 function load(){
-  const m=/[#&]d=([A-Za-z0-9_-]+)/.exec(location.hash);if(!m)return null;
-  const j=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0))));
+  const z=/[#&]z=([A-Za-z0-9_-]+)/.exec(location.hash),m=z||/[#&]d=([A-Za-z0-9_-]+)/.exec(location.hash);if(!m)return null;
+  const by=Uint8Array.from(atob(m[1].replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0)),j=JSON.parse(new TextDecoder().decode(z?inflate(by):by));
   const t0=Date.UTC(+j.d.slice(0,4),+j.d.slice(5,7)-1,+j.d.slice(8,10));
   if(!Array.isArray(j.s)||isNaN(t0))return null;
-  return{upd:String(j.u||""),bot:/^\w{3,40}$/.test(j.b||"")?j.b:"",ev:Array.isArray(j.e)?j.e.map(x=>[(+x[0]||0)*1e3,String(x[1])]):[],acc:j.s.slice(0,4).map(a=>({name:String(a.n),base:+a.b||0,n:+a.k||0,two:Array.isArray(a.w),o:Array.isArray(a.o)?[+a.o[0]||0,(+a.o[1]||0)/100]:null,q:Array.isArray(a.q)?a.q.map(x=>[String(x[0]),+x[1]||0,+x[2]||0,+x[3]||0,+x[4]||0,String(x[5]||""),+x[6]||0]):[],h:String(a.h||""),st:Array.isArray(a.t)?a.t.map(x=>[String(x[0]),String(x[1]),+x[2]||0,+x[3]||0,+x[4]||0,+x[5]||0]):[],live:false,c:+a.c||0,days:trim(a.v.map((c,i)=>({t:t0+i*DAY,v:(+c||0)/100,w:a.w?(+a.w[i]||0)/100:0})))}))};
+  return{upd:String(j.u||""),bot:/^\w{3,40}$/.test(j.b||"")?j.b:"",ev:Array.isArray(j.e)?j.e.map(x=>[(+x[0]||0)*1e3,String(x[1])]):[],acc:j.s.slice(0,6).map(a=>({name:String(a.n),info:String(a.i||""),base:+a.b||0,n:+a.k||0,two:Array.isArray(a.w),o:Array.isArray(a.o)?[+a.o[0]||0,(+a.o[1]||0)/100]:null,q:Array.isArray(a.q)?a.q.map(x=>[String(x[0]),+x[1]||0,+x[2]||0,+x[3]||0,+x[4]||0,String(x[5]||""),+x[6]||0]):[],h:String(a.h||""),st:Array.isArray(a.t)?a.t.map(x=>[String(x[0]),String(x[1]),+x[2]||0,+x[3]||0,+x[4]||0,+x[5]||0]):[],live:false,c:+a.c||0,days:trim(a.v.map((c,i)=>({t:t0+i*DAY,v:(+c||0)/100,w:a.w?(+a.w[i]||0)/100:0})))}))};
 }
 let D=null,cur=0,hov=-1,view=0;
 try{D=load()}catch(e){D=null}
@@ -481,13 +498,13 @@ $("cB").onclick=async()=>{$("sheet").hidden=false;$("sq").value="";$("sl").textC
   const I=[["EMA","ema"],["Objem","vol"],["Objem Δ","dl"],["FVG","fvg"]].map(([t,q])=>[q,add(t,()=>{SH[q]=SH[q]?0:1;if(SH[q]&&q==="vol")SH.dl=0;if(SH[q]&&q==="dl")SH.vol=0;try{localStorage.setItem("graf",JSON.stringify(SH))}catch(e){}ref();paint()})]),ref=()=>I.forEach(([q,b])=>b.setAttribute("aria-pressed",!!SH[q]));ref()}
 for(const[t,fn]of ASK){const b=document.createElement("button");b.textContent=t;b.onclick=()=>{if(G.k.length){fn();try{tg.HapticFeedback.selectionChanged()}catch(e){}}};$("ask").append(b)}
 /* ───────── přepínání ───────── */
-function go(v,i){view=v;document.documentElement.classList.toggle("tv",!!v);if(!v)document.documentElement.classList.remove("fs");if(i!=null)cur=i;$("vAcc").hidden=!!v;$("vCh").hidden=!v;hov=-1;const B=[...$("tabs").children];B.forEach((b,j)=>b.setAttribute("aria-pressed",v?j===B.length-1:j===cur));if(v)openC();else{sock();draw();tick()}scrollTo(0,0)}
+function go(v,i){view=v;document.documentElement.classList.toggle("tv",!!v);if(!v)document.documentElement.classList.remove("fs");if(i!=null)cur=i;$("vAcc").hidden=!!v;$("vCh").hidden=!v;hov=-1;const B=[...$("tabs").children];B.forEach((b,j)=>b.setAttribute("aria-pressed",v?j===B.length-1:j===cur));if(v)openC();else{sock();draw();foot();tick()}B[v?B.length-1:cur].scrollIntoView({inline:"nearest",block:"nearest"});scrollTo(0,0)}
 if(!(D&&D.acc.length&&D.acc.every(a=>a.days.length)))D=null;
 const hasA=!!D;if(!D){D={acc:[],ev:[],bot:"",upd:""};$("empty").textContent="Účet uvidíš, když appku otevřeš tlačítkem v Telegramu."}else $("empty").hidden=true;
 $("app").hidden=false;
 [...D.acc.map((a,i)=>[a.name,()=>go(0,i)]),["📊 Grafy",()=>go(1)]].forEach(([t,fn])=>{const b=document.createElement("button");b.textContent=t;b.onclick=fn;$("tabs").append(b)});
 {const q=D.acc.filter(a=>a.h==="hl").flatMap(a=>a.q);if(q.length)G.coin=q[0][0]}
-$("foot").textContent="Reálný účet = skutečné peníze na Hyperliquidu. "+(D.acc.length>1?"Binance demo = bez peněz. ":"")+"Čára = uzavřené obchody, její blikající konec = běžící obchody podle živé ceny (bez poplatků). Stav k "+D.upd+". Když se mezitím obchod otevře nebo zavře, zavři graf a otevři ho znovu.";
+const foot=()=>{const a=D.acc[cur],re=a&&a.info.startsWith("skute");if(a){$("kdo").textContent=re?"💰 skutečné peníze":"📝 bez peněz";$("kdo").classList.toggle("re",re);$("kdo").hidden=!a.info}if(a)$("foot").textContent=(a.info?a.name+": "+a.info+". ":"")+"Čára = uzavřené obchody, blikající konec = běžící obchody. Stav k "+D.upd+". Po otevření nebo zavření obchodu otevři appku znovu."};
 try{tg.disableVerticalSwipes()}catch(e){}
 hasA?go(0,0):go(1);addEventListener("resize",()=>view?paint():draw());setInterval(()=>view?live():tick(),4000);setInterval(()=>{if(view&&!document.hidden&&G.k.length)soon()},1000);document.addEventListener("visibilitychange",()=>view?live():tick());
 </script>
