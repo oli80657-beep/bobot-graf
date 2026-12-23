@@ -117,6 +117,21 @@ form button{width:50px;font-size:20px}
 .sheet{position:fixed;inset:0;background:var(--bg);z-index:5;padding:12px 14px;display:flex;flex-direction:column;gap:8px}.sheet>div:last-child{overflow:auto;flex:1}
 .sheet .row{display:grid;grid-template-columns:1fr auto 74px;gap:10px;align-items:center;width:100%;min-height:48px;border:0;border-bottom:1px solid var(--gr);background:none;text-align:left;font-variant-numeric:tabular-nums}.sheet .row span{text-align:right}.sheet .top{align-items:center;gap:6px}.sheet .top button{min-height:48px;border:0;background:none;color:var(--mu);padding:0 8px}
 #empty{padding:22px 4px;color:var(--mu)}
+/* Velín: celý trh, tvoje obchody a co bot hlídá – tmavý i ve světlém režimu */
+.sw{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:10px 0 0;padding:4px;border-radius:10px;background:var(--card)}
+.sw button{min-height:44px;border:0;border-radius:7px;background:none;color:var(--mu);font:700 16px/1 var(--num)}.sw button[aria-pressed=true]{background:var(--in);color:var(--tx)}
+#vel{--bg:#060b0e;--card:#0d161b;--in:#15242b;--gr:#22343c;--tx:#eef6f6;--mu:#93a9b1;--good:#3ddc97;--bad:#ff7276;margin:10px -12px 0;padding:12px 12px 16px;background:var(--bg);color:var(--tx)}
+#vel h3{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:18px 0 7px;font:700 16px/1.2 var(--num)}#vel h3 span{font:400 12.5px/1.3 system-ui,sans-serif;color:var(--mu)}
+.vh{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}.vh b{display:block;font:700 30px/1.05 var(--num);font-variant-numeric:tabular-nums}.vh small{color:var(--mu);font-size:12.5px}.vh div+div{text-align:right}
+.brd{display:flex;gap:2px;height:8px;margin:10px 0 4px}.brd i{border-radius:2px;background:var(--bad);transition:flex .6s}.brd i:first-child{background:var(--good)}
+.vl{display:flex;justify-content:space-between;color:var(--mu);font-size:12.5px;font-variant-numeric:tabular-nums}
+#map{position:relative;height:380px;margin-top:10px}
+#map button{position:absolute;padding:0 2px;border:0;border-radius:3px;overflow:hidden;color:#fff;font:700 13px/1.12 var(--num);text-align:center;touch-action:manipulation;transition:background-color .6s}
+#map small{display:block;font:500 11.5px/1.2 system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}#map .my{box-shadow:inset 0 0 0 2.5px var(--gold)}
+.vt{display:grid;grid-template-columns:64px 1fr 66px;gap:10px;align-items:center;width:100%;min-height:44px;padding:0;border:0;border-top:1px solid var(--gr);background:none;text-align:left}.vt:first-child{border:0}
+.vt b{font:700 17px/1.1 var(--num);font-variant-numeric:tabular-nums}.vt b:last-child{text-align:right}.vt small{color:var(--mu);font-size:12px;display:block}
+.vb{position:relative;height:8px;border-radius:2px;background:linear-gradient(90deg,rgba(255,114,118,.32) 0 30%,rgba(61,220,151,.26) 30%)}.vb i{position:absolute;top:0;bottom:0;border-radius:2px;background:var(--good)}.vb i.dn{background:var(--bad)}.vb u{position:absolute;left:30%;top:-3px;width:2px;height:14px;margin-left:-1px;background:var(--mu)}
+.wa{display:grid;grid-template-columns:86px 1fr;gap:0 12px;padding:9px 0;border-top:1px solid var(--gr)}.wa:first-child{border:0}.wa b{font:700 17px/1.25 var(--num);font-variant-numeric:tabular-nums}.wa span{font-size:14px}.wa small{display:block;color:var(--mu);font-size:12.5px}.wa.hot b{color:var(--gold)}
 /* mazlíček (PET): stojí na lince displeje, plátno 112 × 88 px */
 .pet{position:relative;flex:none;width:128px;height:66px;margin-bottom:-1px;pointer-events:none}.pet.up{z-index:6}
 .pet button{position:absolute;left:0;bottom:0;width:48px;height:44px;padding:0;border:0;background:none;pointer-events:auto;touch-action:none;cursor:grab;-webkit-tap-highlight-color:transparent}
@@ -146,6 +161,16 @@ form button{width:50px;font-size:20px}
   <div class="box help"><details><summary>Co která čísla znamenají</summary><ul id="help"></ul></details></div>
   </section>
   <section id="vCh" hidden>
+    <div class="sw" id="sw"><button>Graf</button><button>Velín</button></div>
+    <div id="vel" hidden>
+      <div class="vh"><div><small>Trh za 24 hodin</small><b id="vA">…</b></div><div><small id="vC"></small><b id="vB"></b></div></div>
+      <div class="brd" id="vR" aria-hidden="true"><i></i><i></i></div><p class="vl"><span id="vU"></span><span id="vD"></span></p>
+      <div id="map" aria-label="Mapa coinů"></div>
+      <div id="vTB" hidden><h3>Tvoje obchody <span id="vTS"></span></h3><div id="vT"></div></div>
+      <div id="vWB" hidden><h3>Co bot hlídá <span>kdy se podívá příště</span></h3><div id="vW"></div></div>
+      <div id="vEB" hidden><h3>Důležitá data <span>můžou pohnout trhem</span></h3><div id="vE"></div></div>
+    </div>
+    <div id="gBox">
     <div class="hd"><button id="cB" aria-label="Vybrat coin"></button><div class="px"><b id="cP"></b><span id="cD"></span></div></div>
     <div id="cvw"><div class="bar" id="tf"></div>
     <div class="cv"><canvas id="cv" role="img" aria-label="Svíčkový graf"></canvas><div class="oh" id="oh"></div><div id="ax" aria-hidden="true"></div><button id="end" aria-label="Na poslední svíčku" hidden>»</button><div class="msg" id="msg"></div></div></div>
@@ -156,6 +181,7 @@ form button{width:50px;font-size:20px}
       <li><b>Klepni</b> do grafu na kurzor, dvěma prsty přibliž, za cenovou osu natáhni.</li>
       <li><b>Ceny</b> jsou živě z Hyperliquidu, objem Δ (nákupy minus prodeje) z Binance.</li>
       <li><b>Vzory</b> kreslí pevná pravidla v telefonu. Nejsou to signály, bot obchoduje jen podle svých otestovaných pravidel.</li></ul></details></div>
+    </div>
   </section>
   <nav class="tabs" id="tabs" aria-label="Boti a grafy"></nav>
 </div>
@@ -167,7 +193,7 @@ form button{width:50px;font-size:20px}
 // Stránka nic neukládá a čísla účtu nikam neposílá: dostane je jen v části adresy za #, kterou prohlížeč na server neposílá.
 // Živě: z burzy stahuje ceny VŠECH coinů najednou (veřejné, bez účtu) a průběžný zisk počítá tady v telefonu.
 const $=id=>document.getElementById(id),tg=window.Telegram&&Telegram.WebApp;
-if(tg){try{tg.ready();tg.expand();const th=()=>{const l=tg.colorScheme==="light";document.documentElement.classList.toggle("light",l);if(tg.isVersionAtLeast&&tg.isVersionAtLeast("6.9")){const c=l?"#e4ebed":"#0a1216";tg.setHeaderColor(c);tg.setBackgroundColor(c)}};th();tg.onEvent("themeChanged",()=>{th();if(D)view?paint():draw()})}catch(e){}}
+if(tg){try{tg.ready();tg.expand();const th=()=>{const l=tg.colorScheme==="light";document.documentElement.classList.toggle("light",l);if(tg.isVersionAtLeast&&tg.isVersionAtLeast("6.9")){const c=l?"#e4ebed":"#0a1216";tg.setHeaderColor(c);tg.setBackgroundColor(c)}};th();tg.onEvent("themeChanged",()=>{th();if(D)redraw()})}catch(e){}}
 const f=(x,s=true)=>{const a=Math.abs(x).toFixed(2).replace(".",",");return(Math.abs(x)<.005?"":x<0?"−":s?"+":"")+a};
 const DAY=864e5,dl=t=>{const d=new Date(t);return d.getUTCDate()+". "+(d.getUTCMonth()+1)+"."};
 const trim=d=>{const i=d.findIndex(x=>x.v||x.w);return d.slice(i<0?-1:i)};   // dny před prvním obchodem pryč
@@ -405,14 +431,14 @@ async function openC(){
 let lb=false,ws=null,wsT=0,wsK="",pq=0;
 const soon=()=>{if(!pq)pq=requestAnimationFrame(()=>{pq=0;head();paint()})};
 function sock(){   // živé svíčky z Hyperliquidu (veřejné, bez účtu); když spojení vypadne, ceny se dál berou po 4 s
-  const key=view&&!document.hidden?G.coin+"|"+G.tf:"";if(key===wsK&&(!key||ws&&ws.readyState<2))return;wsK=key;wsT=0;const old=ws;ws=null;if(old)try{old.close()}catch(e){}
+  const key=view===1&&!document.hidden?G.coin+"|"+G.tf:"";if(key===wsK&&(!key||ws&&ws.readyState<2))return;wsK=key;wsT=0;const old=ws;ws=null;if(old)try{old.close()}catch(e){}
   if(!key)return;const c=G.coin,t=G.tf;let w;try{w=ws=new WebSocket("wss://api.hyperliquid.xyz/ws")}catch(e){return}
   w.onopen=()=>w.send(JSON.stringify({method:"subscribe",subscription:{type:"candle",coin:c,interval:t}}));
   w.onmessage=e=>{if(ws!==w||!G.k.length)return;let m;try{m=JSON.parse(e.data)}catch(_){return}const x=m.data;if(m.channel!=="candle"||!x||x.s!==c||x.i!==t)return;
     const L=G.k[G.k.length-1],y={t:x.t,o:+x.o,h:+x.h,l:+x.l,c:+x.c,v:+x.v*+x.c,d:null};if(!(y.c>0))return;wsT=Date.now();if(y.t===L.t){y.d=L.d;G.k[G.k.length-1]=y}else if(y.t===L.t+TF[t])G.k.push(y);soon()};
 }
 async function live(){
-  sock();if(!view||document.hidden||!G.k.length||lb||Date.now()-wsT<12e3&&Date.now()-G.full<6e4)return;lb=true;const id=G.seq;
+  sock();if(view!==1||document.hidden||!G.k.length||lb||Date.now()-wsT<12e3&&Date.now()-G.full<6e4)return;lb=true;const id=G.seq;
   try{
     const L=G.k[G.k.length-1];
     if(Date.now()>=L.t+TF[G.tf]||Date.now()-G.full>6e4){
@@ -461,7 +487,7 @@ function analyze(){
 }
 const mine=()=>{for(const a of D.acc)if(a.h==="hl")for(const q of a.q)if(q[0]===G.coin)return q;return null},near65=q=>q[4]&&Math.abs(q[4]/q[2]-1)<.65;
 function base(){   // běžící obchod a důležitá data jsou v grafu vždy
-  const o=[],q=mine();if(q&&q[3]&&G.k.length){const P=G.k[G.k.length-1].c,u=p=>f((p-q[2])*q[1])+" USD",n=near65(q);
+  const o=[],q=myPos();if(q&&q[3]&&G.k.length){const P=G.k[G.k.length-1].c,u=p=>f((p-q[2])*q[1])+" USD",n=near65(q);
     o.push({k:"z",p1:q[2],p2:q[3],c:"var(--bad)"});if(n)o.push({k:"z",p1:q[2],p2:q[4],c:"var(--good)"});
     o.push({k:"h",p:q[2],c:"var(--s)",l:(q[1]<0?"Short ":"Long ")+u(P),edge:1});o.push({k:"h",p:q[3],c:(q[3]-q[2])*q[1]>0?"var(--good)":"var(--bad)",l:"SL "+u(q[3]),dash:1,edge:1});if(n)o.push({k:"h",p:q[4],c:"var(--good)",l:"TP "+u(q[4]),dash:1,edge:1})}
   if(G.k.length>3){const K=G.k[G.k.length-1];if(G.fk!==K.t+"|"+K.c+"|"+G.coin+G.tf){G.fk=K.t+"|"+K.c+"|"+G.coin+G.tf;G.fv=fvgs().ov}if(SH.fvg)o.unshift(...G.fv)}   // FVG vždy v grafu (přání uživatele), jde vypnout tlačítkem
@@ -582,7 +608,7 @@ function say(h,li,nt,btn){
 const near=()=>D.ev.filter(x=>x[0]>Date.now()).slice(0,3).map(([t,l])=>{const d=new Date(t);return["#d9a441",d.toLocaleDateString("cs-CZ",{weekday:"long"})+" "+hm(d)+" · "+l+" (USA): cena se může prudce pohnout."]});
 const ps=x=>pc(Math.abs(x)).slice(1);
 function watch(){
-  const A=analyze(),x=[],q=mine(),w=b=>b?"nahoru (bullish)":"dolů (bearish)";
+  const A=analyze(),x=[],q=myPos(),w=b=>b?"nahoru (bullish)":"dolů (bearish)";
   x.push([A.tt?"var(--good)":"var(--bad)","Trend na "+G.tf+" je "+w(A.tt)+(A.td==null||G.tf==="1d"?"":", na denním grafu "+w(A.td))+"."]);
   if(A.ab)x.push(["var(--s)","Nahoře "+pf(A.ab)+" ("+pc(A.ab/A.px-1)+"): zavření nad ní = průraz nahoru."]);
   if(A.be)x.push(["var(--s)","Dole "+pf(A.be)+" ("+pc(A.be/A.px-1)+"): zavření pod ní = průraz dolů."]);
@@ -617,16 +643,63 @@ $("cB").onclick=async()=>{$("sheet").hidden=false;$("sq").value="";$("sl").textC
   for(const t in TF)add(t,()=>sw(G.coin,t),{"data-tf":t});hr();
   const I=[["EMA","ema"],["Objem","vol"],["Objem Δ","dl"],["FVG","fvg"]].map(([t,q])=>[q,add(t,()=>{SH[q]=SH[q]?0:1;if(SH[q]&&q==="vol")SH.dl=0;if(SH[q]&&q==="dl")SH.vol=0;try{localStorage.setItem("graf",JSON.stringify(SH))}catch(e){}ref();paint()})]),ref=()=>I.forEach(([q,b])=>b.setAttribute("aria-pressed",!!SH[q]));ref()}
 for(const[t,fn]of ASK){const b=document.createElement("button");b.textContent=t;b.onclick=()=>{if(G.k.length){fn();try{tg.HapticFeedback.selectionChanged()}catch(e){}}};$("ask").append(b)}
+/* ───────── velín ───────── */
+let velT=0,velB=false,M=[];
+const myPos=()=>D.acc.filter(a=>a.h==="hl").flatMap(a=>a.q.filter(x=>x[2]));
+async function velin(){   // veřejné ceny všech coinů po 15 s, o účtu se nikam nic neposílá
+  watchl();if(velB||document.hidden||Date.now()-velT<14e3)return;velB=true;
+  try{const[m,c]=await hl({type:"metaAndAssetCtxs"});const L=m.universe.map((u,i)=>[u.name,+c[i].markPx,+c[i].markPx/+c[i].prevDayPx-1,+c[i].dayNtlVlm,u.isDelisted]).filter(x=>!x[4]&&x[1]&&isFinite(x[2])&&x[3]>1e5).sort((a,b)=>b[3]-a[3]);
+    if(L.length<10)throw 0;M=L;U=L;velT=Date.now();if(view===2){map();vhead();vtr()}}
+  catch(e){if(!M.length)$("vA").textContent="Bez spojení"}velB=false}
+function vhead(){
+  const up=M.filter(x=>x[2]>0).length,n=M.length,b=M.find(x=>x[0]==="BTC"),s=[...M].map(x=>x[2]).sort((a,z)=>a-z)[n>>1];
+  $("vA").textContent=pc(s);$("vA").className=s>=0?"up":"dn";$("vU").textContent="roste "+up;$("vD").textContent="klesá "+(n-up);
+  $("vR").children[0].style.flex=up||.01;$("vR").children[1].style.flex=n-up||.01;if(b){$("vC").textContent="BTC "+pc(b[2]);$("vB").textContent=pf(b[1])}}
+const tone=x=>{const k=Math.min(1,Math.abs(x)/.08),a=x>=0?[[22,48,42],[6,122,80]]:[[58,34,38],[178,34,48]];return`rgb(${a[0].map((v,i)=>Math.round(v+(a[1][i]-v)*Math.sqrt(k)))})`};
+function map(){   // plocha = kolik se coinu obchoduje (odmocnina), barva = změna za 24 h, zlatý rám = tvůj obchod
+  const box=$("map"),W=box.clientWidth,H=box.clientHeight;if(!W||!M.length)return;const my=new Map(myPos().map(x=>[x[0].toUpperCase(),x[1]]));
+  const L=M.slice(0,34);for(const x of M.slice(34))if(my.has(x[0].toUpperCase()))L.push(x);
+  const mn0=Math.sqrt(L[Math.min(17,L.length-1)][3]);const I=L.map(x=>({x,a:my.has(x[0].toUpperCase())?Math.max(mn0,Math.sqrt(x[3])):Math.sqrt(x[3])})).sort((p,q)=>q.a-p.a),T=I.reduce((s,i)=>s+i.a,0);for(const i of I)i.a*=W*H/T;
+  let X=0,Y=0,w=W,h=H,k=0;const R=[];
+  while(k<I.length){const sd=Math.min(w,h);let e=k,su=0,best=1e9;
+    for(;e<I.length;e++){const t=su+I[e].a,mx=I[k].a,mn=I[e].a,r=Math.max(sd*sd*mx/(t*t),t*t/(sd*sd*mn));if(r>best)break;best=r;su=t}
+    const th=su/sd;let o=0;for(;k<e;k++){const ln=I[k].a/th;R.push(w<h?[I[k].x,X+o,Y,ln,th]:[I[k].x,X,Y+o,th,ln]);o+=ln}
+    if(w<h){Y+=th;h-=th}else{X+=th;w-=th}}
+  const old=new Map([...box.children].map(b=>[b.dataset.c,b]));
+  box.replaceChildren(...R.map(([x,l,t,ww,hh])=>{const b=old.get(x[0])||mk("button"),q=my.get(x[0].toUpperCase()),fit=ww>=40&&hh>=30;b.dataset.c=x[0];b.className=q?"my":"";
+    b.style.cssText=`left:${l+1}px;top:${t+1}px;width:${ww-2}px;height:${hh-2}px;background-color:${tone(x[2])};font-size:${Math.max(8.5,Math.min(24,(ww-6)/((x[0].length+(q?1.6:0))*.66),hh/2.5))}px`;
+    b.replaceChildren((q?q<0?"▼ ":"▲ ":"")+x[0]);if(fit)b.append(mk("small","",pc(x[2])));b.setAttribute("aria-label",x[0]+", "+pc(x[2])+" za 24 hodin"+(q?", tvůj obchod":""));b.onclick=()=>{go(1);sw(x[0])};return b}))}
+function vtr(){const Q=myPos();$("vTB").hidden=!Q.length;let s=0;
+  $("vT").replaceChildren(...Q.map(x=>{const[n,q,e,st,t]=x,c=M.find(y=>y[0].toUpperCase()===n.toUpperCase()),p=c?c[1]:e,pl=(p-e)*q,d=q<0?-1:1;s+=pl;
+    const g=(p-e)*d,to=far(x)?Math.min(1,Math.abs(g/(t-e))):0,ts=Math.min(1,Math.abs(g/(e-st||1))),b=mk("button","vt"),l=mk("span"),r=mk("span","vb"),i=mk("i",g>=0?"":"dn");
+    l.append(mk("b","",n),mk("small","",d<0?"short":"long"));i.style.cssText=g>=0?`left:30%;width:${(far(x)?to:Math.min(1,g/e/.3))*70}%`:`right:70%;width:${ts*30}%`;r.append(i,mk("u"));
+    b.append(l,r,mk("b",sg(pl),f(pl)));b.setAttribute("aria-label",n+" "+(d<0?"short":"long")+" "+f(pl)+" USD, otevřít graf");b.onclick=()=>{go(1);sw(n)};return b}));
+  $("vTS").textContent="vlevo stop, vpravo cíl · "+f(s)+" USD"}
+/* příští kontrola podle textu od bota; časy jsou v UTC, aby seděly i v létě */
+function nextAt(w,now){const h=36e5,H=Math.floor(now/h)*h+h,wk=d=>{for(let t=Math.ceil(now/h)*h;;t+=h){const x=new Date(t);if(x.getUTCHours()===20&&x.getUTCDay()===d)return t}},ho=ok=>{for(let t=H;;t+=h)if(ok(new Date(t).getUTCHours()))return t};
+  return/5 minut/.test(w)?Math.floor(now/3e5)*3e5+3e5:/4 hodin/.test(w)?Math.floor(now/(4*h))*4*h+4*h:/čtvrtek/.test(w)?wk(4):/pátek/.test(w)?wk(5):/v noci/.test(w)?ho(x=>x>=23||x<7):/17–20/.test(w)?ho(x=>x>=16&&x<20):/v 1 h/.test(w)?ho(x=>!x):/každou hodinu/.test(w)?H:0}
+let waK="";
+function watchl(){   // odpočet do další kontroly každé strategie
+  const now=Date.now(),a=D.acc.find(isR),g=new Map(),st=a?a.st:[];$("vWB").hidden=!st.length;
+  for(const[n,w]of st){const t=nextAt(w,now),k=t||w;if(!g.has(k))g.set(k,[t,[],w]);g.get(k)[1].push(n)}
+  const L=[...g.values()].sort((x,y)=>(x[0]||9e15)-(y[0]||9e15)),cd=t=>{const s=Math.max(0,Math.round((t-now)/1e3)),m=Math.floor(s/60);return s<3600?String(m).padStart(2,"0")+":"+String(s%60).padStart(2,"0"):s<172800?Math.floor(s/3600)+" h "+(m%60)+" m":Math.floor(s/86400)+" dny"},K=L.map(x=>x[1].join()).join("|");
+  if(K!==waK){waK=K;$("vW").replaceChildren(...L.map(()=>{const d=mk("div","wa"),r=mk("span");r.append("",mk("small"));d.append(mk("b"),r);return d}))}
+  L.forEach(([t,n,w],i)=>{const d=$("vW").children[i],r=d.lastChild;d.className="wa"+(t&&t-now<3e5?" hot":"");d.firstChild.textContent=t?cd(t):"stále";if(r.firstChild.data!==n.join(", "))r.replaceChildren(n.join(", "),mk("small","",t?(new Date(t).toDateString()===new Date(now).toDateString()?"dnes":dm(new Date(t)))+" v "+hm(new Date(t)):w))});
+  const E=D.ev.filter(x=>x[0]>now).slice(0,4);$("vEB").hidden=!E.length;if($("vE").children.length!==E.length)$("vE").replaceChildren(...E.map(([t,n])=>{const d=mk("div","wa"),x=new Date(t);d.append(mk("b","",dm(x)),mk("span","",n));d.lastChild.append(mk("small","","v "+hm(x)));return d}));
+}
 /* ───────── přepínání ───────── */
-function go(v,i){view=v;document.documentElement.classList.toggle("tv",!!v);if(!v)document.documentElement.classList.remove("fs");if(i!=null)cur=i;$("vAcc").hidden=!!v;$("vCh").hidden=!v;hov=-1;const B=[...$("tabs").children];B.forEach((b,j)=>b.setAttribute("aria-pressed",v?j===B.length-1:j===cur));if(v)openC();else{sock();page(D.acc[cur]);draw();tick()}scrollTo(0,0)}
+let lastV=1;
+const redraw=()=>view===2?map():view?paint():draw(),beat=()=>view===2?velin():view?live():tick();
+function go(v,i){view=v;if(v)lastV=v;document.documentElement.classList.toggle("tv",!!v);if(!v)document.documentElement.classList.remove("fs");if(i!=null)cur=i;$("vAcc").hidden=!!v;$("vCh").hidden=!v;$("vel").hidden=v!==2;$("gBox").hidden=v===2;[...$("sw").children].forEach((b,i)=>b.setAttribute("aria-pressed",v===i+1));hov=-1;const B=[...$("tabs").children];B.forEach((b,j)=>b.setAttribute("aria-pressed",v?j===B.length-1:j===cur));if(v===1)openC();else if(v){sock();velin()}else{sock();page(D.acc[cur]);draw();tick()}scrollTo(0,0)}
 if(!(D&&D.acc.length&&D.acc.every(a=>a.days.length)))D=null;
 const hasA=!!D;if(!D){D={acc:[],ev:[],bot:"",upd:""};$("empty").textContent="Účet uvidíš, když appku otevřeš tlačítkem v Telegramu."}else $("empty").hidden=true;
 $("app").hidden=false;$("tabs").hidden=!hasA;
 D.acc.forEach((a,i)=>{const b=mk("button",isR(a)?"re":"");b.append(mk("span","",a.name),mk("b"));b.onclick=()=>go(0,i);$("tabs").append(b)});
-{const b=mk("button","gf");b.innerHTML=ICO.gf;b.append(mk("span","","Grafy"));b.onclick=()=>go(1);$("tabs").append(b);navs()}
+{const b=mk("button","gf");b.innerHTML=ICO.gf;b.append(mk("span","","Grafy"));b.onclick=()=>go(view||lastV);$("tabs").append(b);navs()}
 {const q=D.acc.filter(a=>a.h==="hl").flatMap(a=>a.q);if(q.length)G.coin=q[0][0]}
 try{tg.disableVerticalSwipes()}catch(e){}
-hasA?go(0,0):go(1);addEventListener("resize",()=>view?paint():draw());setInterval(()=>view?live():tick(),4000);setInterval(()=>{if(view&&!document.hidden&&G.k.length)soon()},1000);document.addEventListener("visibilitychange",()=>view?live():tick());
+[...$("sw").children].forEach((b,i)=>b.onclick=()=>go(i+1));
+hasA?go(0,0):go(1);addEventListener("resize",redraw);setInterval(beat,4000);setInterval(()=>{if(view===2&&!document.hidden)watchl();if(view===1&&!document.hidden&&G.k.length)soon()},1000);document.addEventListener("visibilitychange",()=>{velT=0;beat()});
 </script>
 </body>
 </html>
