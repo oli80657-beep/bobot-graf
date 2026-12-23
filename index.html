@@ -154,6 +154,7 @@ form button{width:50px;font-size:20px}
     <svg id="svg" role="img" aria-label="Vývoj po dnech"></svg>
   </div>
   <div id="posB" hidden><h2>Běžící obchody <span id="posH"></span></h2><div id="pos"></div></div>
+  <div id="plB" hidden><h2>Zavřeno dřív ručně <span id="plH"></span></h2><div class="box" id="pl"></div></div>
   <div id="stB" hidden><h2>Strategie <span>výsledek v USD</span></h2><div class="box" id="str"></div></div>
   <h2>Po dnech <span>uzavřené obchody v USD</span></h2>
   <div class="box" id="cal"></div>
@@ -217,7 +218,7 @@ function load(){
   const by=Uint8Array.from(atob(m[1].replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0)),j=JSON.parse(new TextDecoder().decode(z?inflate(by):by));
   const t0=Date.UTC(+j.d.slice(0,4),+j.d.slice(5,7)-1,+j.d.slice(8,10));
   if(!Array.isArray(j.s)||isNaN(t0))return null;
-  return{upd:String(j.u||""),bot:/^\w{3,40}$/.test(j.b||"")?j.b:"",ev:Array.isArray(j.e)?j.e.map(x=>[(+x[0]||0)*1e3,String(x[1])]):[],acc:j.s.slice(0,6).map(a=>({name:String(a.n),info:String(a.i||""),base:+a.b||0,cap:+a.z||0,n:+a.k||0,two:Array.isArray(a.w),o:Array.isArray(a.o)?[+a.o[0]||0,(+a.o[1]||0)/100]:null,q:Array.isArray(a.q)?a.q.map(x=>[String(x[0]),+x[1]||0,+x[2]||0,+x[3]||0,+x[4]||0,String(x[5]||""),+x[6]||0]):[],h:String(a.h||""),st:Array.isArray(a.t)?a.t.map(x=>[String(x[0]),String(x[1]),+x[2]||0,+x[3]||0,+x[4]||0,+x[5]||0]):[],live:false,c:+a.c||0,days:trim(a.v.map((c,i)=>({t:t0+i*DAY,v:(+c||0)/100,w:a.w?(+a.w[i]||0)/100:0})))}))};
+  return{upd:String(j.u||""),bot:/^\w{3,40}$/.test(j.b||"")?j.b:"",ev:Array.isArray(j.e)?j.e.map(x=>[(+x[0]||0)*1e3,String(x[1])]):[],acc:j.s.slice(0,6).map(a=>({name:String(a.n),info:String(a.i||""),base:+a.b||0,cap:+a.z||0,n:+a.k||0,two:Array.isArray(a.w),o:Array.isArray(a.o)?[+a.o[0]||0,(+a.o[1]||0)/100]:null,q:Array.isArray(a.q)?a.q.map(x=>[String(x[0]),+x[1]||0,+x[2]||0,+x[3]||0,+x[4]||0,String(x[5]||""),+x[6]||0]):[],h:String(a.h||""),p:Array.isArray(a.p)&&a.p.length>3?a.p.map(x=>+x||0):null,st:Array.isArray(a.t)?a.t.map(x=>[String(x[0]),String(x[1]),+x[2]||0,+x[3]||0,+x[4]||0,+x[5]||0]):[],live:false,c:+a.c||0,days:trim(a.v.map((c,i)=>({t:t0+i*DAY,v:(+c||0)/100,w:a.w?(+a.w[i]||0)/100:0})))}))};
 }
 let D=null,cur=0,hov=-1,view=0;
 try{D=load()}catch(e){D=null}
@@ -278,6 +279,7 @@ function page(a){   // co se během dívání nemění: páska, strategie, dny, 
   const i=re?"":a.info.replace(/^(nanečisto|demo burzy bez peněz)[,\s]*/,"");$("inf").hidden=!i;$("inf").textContent=i?i[0].toUpperCase()+i.slice(1):"";
   strl(a);
   const row=d=>{const r=mk("div");r.append(mk("span","",wd(d.t)),mk("b",sg(d.v),f(d.v)));return r},led=L=>{const g=mk("div","led");g.append(...L.map(row));return g},A=a.days.slice(-28).reverse();$("cal").replaceChildren(led(A.slice(0,8)));
+  const P=a.p;$("plB").hidden=!P;if(P){const r2=(n,k,v)=>{const d=mk("div","sr"),l=mk("div"),r=mk("div");l.append(mk("b","",n));if(k)l.append(mk("small","",k));r.append(mk("b",sg(v),f(v)));d.append(l,r);return d};$("plH").textContent=P[0]+(P[0]===1?" obchod":P[0]<5?" obchody":" obchodů");$("pl").replaceChildren(r2("Skutečně","",P[1]),r2("Kdyby běžely podle plánu",P[3]?P[3]+" by ještě běžel"+(P[3]===1?"":P[3]<5?"y":"o"):"",P[2]))}
   if(A.length>8){const d=mk("details");d.append(mk("summary","","Starší dny ("+(A.length-8)+")"),led(A.slice(8)));$("cal").append(d)}
   $("foot").textContent="Stav z bota "+D.upd+". Nově otevřený nebo zavřený obchod uvidíš, když appku otevřeš znovu.";
   $("help").replaceChildren(...[...ps1.length?[["long / short","sázka na růst / na pokles ceny."],["stop","tady se obchod sám zavře se ztrátou, aby nebyla větší."],["cíl","tady se obchod sám zavře se ziskem."],["1 : 2,3","možný zisk je 2,3× větší než možná ztráta."],...ps1.some(x=>(x[3]-x[2])*x[1]>=-.005)?[["bez rizika","stop je posunutý tak, že obchod neskončí ve ztrátě."]]:[]]:a.h==="bn"?[["▲ / ▼","sázka na růst / na pokles ceny."]]:[],["zavřeno / běží","výsledek hotových obchodů / obchodů, které ještě nejsou u konce."],["graf","čára = celkový výsledek, sloupce = jednotlivé dny."],...re?[["částky u stopu a cíle","jsou bez poplatků."]]:[["bez peněz","bot jen zkouší, nic nevyděláš ani neztratíš."]]].map(([b,t])=>{const l=mk("li");l.append(mk("b","",b)," – "+t);return l}));
